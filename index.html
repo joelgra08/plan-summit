@@ -216,7 +216,7 @@ details.sup .notes{margin-top:10px}
     <li>Todos los pisos con la planta tipo; los retranqueos se ajustan después. Entre niveles, 2,88 m. Los m³ son los de la app, sin desperdicio; la escalera (1,8 m³) va con la losa S2.</li>
   </ul>
 </details>
-<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.6.0</footer>
+<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.6.1</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -399,13 +399,18 @@ function s3grupo(L, extra) {
   push({ fl:L, k:5, upN:nx, baseN:L, vfl:L, base:{}, vert:vday(L, S3G), slab:extra ? {1:"form"} : {1:"steel",2:"form"}, lvl:vB(L), o45:m3of(S3G), o35:0, what:lst(S3G),
     tasks:[extra ? ["form",`Losa N${nx} S1: terminar el encofrado`] : ["steel",`Losa N${nx} S1: herrería (7 h)`], ["form",`Losa N${nx} S2: encofrado y escalera`], pv(S3G)] });
 }
-// vie 27/11: losa N111 S1 y S2 juntas + E05 y T04 (decidido en obra)
-e0(111, ["E05", ...VG.h0]);
+// vie 27/11: losa N111 S1 y S2 juntas; E05 y T04 no llegaron y pasan al lunes 30/11
+e0(111, []);
 { const d = DAYS[DAYS.length - 1];
-  Object.assign(d, { slab:{1:"pour",2:"pour"}, o35:124.5, esc:{ n:110, b:1 }, what:"Losa N111 S1 + Losa N111 S2 + escalera + E05 y T04" });
+  Object.assign(d, { slab:{1:"pour",2:"pour"}, o35:124.5, esc:{ n:110, b:1 }, what:"Losa N111 S1 + Losa N111 S2 + escalera" });
   d.tasks = [["bomba","A primera hora: prolongar la cañería vertical de la bomba (pozo de S2)"], ["steel","Losa N111 S2: termina la herrería a primera hora"],
-    ["pour","13 h: llenar losa N111 Sectores 1 y 2 y la escalera con bomba (≈125 m³)"], pv(["E05", ...VG.h0], " (decidido en obra)")]; }
-cicloRapido(111, true); s3grupo(111);
+    ["pour","13 h: llenar losa N111 Sectores 1 y 2 y la escalera con bomba (≈125 m³)"], ["nopour","E05 y T04 no llegaron: pasan al lunes"]]; }
+cicloRapido(111, true);
+{ const d = DAYS.find(x => x.d === "2026-11-30");   // lun 30/11: E05 y T04 de N110 que no llegaron el viernes
+  d.xv = [{ c:"E05", n:110 }, { c:"T04 fachada der.", n:110 }]; d.o45 = Math.round((d.o45 + m3of(["E05", ...VG.h0])) * 10) / 10;
+  d.what = "E05 y T04 (N110) + " + d.what;
+  d.tasks.push(["pour","17 h: E05 y T04 de N110 (no llegaron el viernes); pasa de 19 m³, ver si alguno de S1 va el martes con T05"]); }
+s3grupo(111);
 e0(112, VG.h0); cicloRapido(112); s3grupo(112);
 e0(113, VG.h0);
 // N113: S1 mar 15/12, S2 jue 17/12, S3 vie 18/12 (último llenado del año); lun 21 y mar 22/12 sin hormigón
