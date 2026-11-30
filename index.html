@@ -216,7 +216,7 @@ details.sup .notes{margin-top:10px}
     <li>Todos los pisos con la planta tipo; los retranqueos se ajustan después. Entre niveles, 2,88 m. Los m³ son los de la app, sin desperdicio; la escalera (1,8 m³) va con la losa S2.</li>
   </ul>
 </details>
-<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.7.0</footer>
+<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.7.1</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -403,9 +403,9 @@ s12(111, [], [["nopour","E05 y T04 no llegaron: pasan al lunes"]]);
   const d = DAYS[DAYS.length - 1]; d.xv = [{ c:"T04 fachada der.", n:110 }, { c:"D04A", n:110 }, { c:"T01 escalera pata", n:110 }];
   d.o45 = Math.round((d.o45 + m3of(["T04 fachada der.", "D04A", "T01 escalera pata"])) * 10) / 10; d.what = "T04, D04A y pata (N110) + " + d.what; }
 // mar 1/12: losa N111 S3 + núcleo y pilares de S2 (+ E05 de N110, que falta)
-s3(111, SNUC, [["pour","17 h: E05 de N110 (verificar: tiene que estar antes de cerrar S3)"]]);
-{ const d = DAYS[DAYS.length - 1]; d.xv = [{ c:"E05", n:110 }]; d.o45 = Math.round((d.o45 + m3of(["E05"])) * 10) / 10; }
-vv(111, ["T01 escalera pata", "C07", "C08", "G08", "F07", "T02 asc. inf. izq.", "T05 fachada inf."], [["form","Losa N112 S1: encofrado"], ["form","Losa N112 S2: encofrado y escalera"]]);
+// mar 1/12 (decidido en obra): losa N111 S3 + T05, G08, T02 inf, F07, núcleo T01, E09, D09, C09 y C09A
+s3(111, ["T05 fachada inf.", "G08", "T02 asc. inf. izq.", "F07", "T01 escalera nucleo", "E09", "D09", "C09", "C09A"]);
+vv(111, ["T01 escalera pata", "C07", "C08"], [["form","Losa N112 S1: encofrado"], ["form","Losa N112 S2: encofrado y escalera"]]);
 vv(111, S3G, [["steel","Losa N112 S1 y S2: herrería"], ["form","Losa N112 S2: terminar el encofrado"]], {1:"steel",2:"form"});
 // vie 4/12: losa N112 S1 + S2 + T04
 s12(112, VG.h0);
