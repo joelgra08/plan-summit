@@ -216,7 +216,7 @@ details.sup .notes{margin-top:10px}
     <li>Todos los pisos con la planta tipo; los retranqueos se ajustan después. Entre niveles, 2,88 m. Los m³ son los de la app, sin desperdicio; la escalera (1,8 m³) va con la losa S2.</li>
   </ul>
 </details>
-<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.7.1</footer>
+<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.7.2</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -294,7 +294,7 @@ const RET = L => RETRANQUEO.includes(L);
 const s2pour = L => ({ o35:S2M3(L), esc:{ n:L - 1, b:1 }, ...(RET(L) ? { m3S:{ 2:62.93 }, extra:[{ c:"Escalera nueva", t:"E", nom:"Escalera nueva", m:1.74, n:L - 1, b:1 }] } : {}) });
 const s2txt = L => RET(L) ? `17 h: llenar losa N${L} Sector 2 con las dos escaleras con bomba (retranqueo y hueco: 7,94 m³ menos; escalera nueva 1,74 m³)` : `17 h: llenar losa N${L} Sector 2 y la escalera con bomba (siempre juntas)`;
 const herrS2 = L => `Losa N${L} S2: entra la herrería con la escalera (9 h)` + (RET(L) ? " · avisar: la escalera nueva y los descensos suman herrería" : "");
-const e0 = (L, vert, extraTask) => push({ fl:L, k:0, upN:L, baseN:L-1, vfl:L-1, base:{}, vert:vday(L-1, vert), slab:{1:"pour",2:"steel"},
+const e0 = (L, vert, extraTask) => push({ fl:L, k:0, upN:L, baseN:L-1, vfl:L-1, base:{}, vert:vday(L-1, vert), slab:{1:"pour",2:"steel",3:"formPart"},
   lvl:`Losa N${L} S1 + ${vA(L)}`, o45:m3of(vert), o35:51.8, what:`Losa N${L} S1` + (vert.length ? ` + ${lst(vert)}` : ""),
   tasks:[["bomba","A primera hora: prolongar la cañería vertical de la bomba (pozo de S2)"], ["steel", herrS2(L) + (extraTask === "s2corto" ? ": termina mañana a primera hora" : "")],
     ["form",`Losa N${L} S3: encofrado de las zonas libres (los tableros de S3 siguen parados)`], ["pour",`17 h: llenar losa N${L} Sector 1 con bomba`],
@@ -392,24 +392,24 @@ function s3(L, v, extraTasks) {         // losa S3 del piso L + verticales sobre
   push({ fl:L, k:4, upN:L + 1, baseN:L, vfl:L, base:{1:"done",2:"done",3:"pour"}, vert:vday(L, v), slab:{}, lvl:`Losa N${L} S3 + ${vB(L)}`, o45:m3of(v), o35:45.3,
     what:`Losa N${L} S3` + (v.length ? ` + ${lst(v)}` : ""), tasks:[["steel",`Losa N${L} S3: termina la herrería a primera hora`], ["pour",`17 h: llenar losa N${L} Sector 3 con bomba`], ...(v.length ? [pv(v, " (la losa va por cañería)")] : []), ...(extraTasks || [])] });
 }
-function vv(L, v, tasks, slab) {        // día de verticales sobre L
-  push({ fl:L, k:5, upN:L + 1, baseN:L, vfl:L, base:{}, vert:vday(L, v), slab:slab || {}, lvl:vB(L), o45:m3of(v), o35:0, what:lst(v), tasks:[...tasks, pv(v)] });
+function vv(L, v, tasks, slab, base) {        // día de verticales sobre L
+  push({ fl:L, k:5, upN:L + 1, baseN:L, vfl:L, base:base || {}, vert:vday(L, v), slab:slab || {}, lvl:vB(L), o45:m3of(v), o35:0, what:lst(v), tasks:[...tasks, pv(v)] });
 }
 // vie 27/11 (real): losa N111 S1 y S2 juntas; E05 y T04 no llegaron
 s12(111, [], [["nopour","E05 y T04 no llegaron: pasan al lunes"]]);
 // lun 30/11 (real): G07, F09, G09, H09 y T01 asc. de N111 + T04, D04A y pata de N110
 { const r = ["G07", "F09", "G09", "H09", "T01 asc. sup. izq."];
-  vv(111, r, [["form","Losa N111 S3: encofrado"], ["pour","17 h: T04, D04A y pata de la escalera de N110 (grúa)"]]);
+  vv(111, r, [["form","Losa N111 S3: encofrado"], ["pour","17 h: T04, D04A y pata de la escalera de N110 (grúa)"]], {}, {1:"done",2:"done",3:"form"});
   const d = DAYS[DAYS.length - 1]; d.xv = [{ c:"T04 fachada der.", n:110 }, { c:"D04A", n:110 }, { c:"T01 escalera pata", n:110 }];
   d.o45 = Math.round((d.o45 + m3of(["T04 fachada der.", "D04A", "T01 escalera pata"])) * 10) / 10; d.what = "T04, D04A y pata (N110) + " + d.what; }
 // mar 1/12: losa N111 S3 + núcleo y pilares de S2 (+ E05 de N110, que falta)
 // mar 1/12 (decidido en obra): losa N111 S3 + T05, G08, T02 inf, F07, núcleo T01, E09, D09, C09 y C09A
 s3(111, ["T05 fachada inf.", "G08", "T02 asc. inf. izq.", "F07", "T01 escalera nucleo", "E09", "D09", "C09", "C09A"]);
-vv(111, ["T01 escalera pata", "C07", "C08"], [["form","Losa N112 S1: encofrado"], ["form","Losa N112 S2: encofrado y escalera"]]);
+vv(111, ["T01 escalera pata", "C07", "C08"], [["form","Losa N112 S1: encofrado"], ["form","Losa N112 S2: encofrado parcial y escalera (los pilares de S2 se terminan hoy)"]], {1:"form",2:"formPart"});
 vv(111, S3G, [["steel","Losa N112 S1 y S2: herrería"], ["form","Losa N112 S2: terminar el encofrado"]], {1:"steel",2:"form"});
 // vie 4/12: losa N112 S1 + S2 + T04
 s12(112, VG.h0);
-vv(112, G1, [UPS3, ["form","Losa N112 S3: encofrado"]]);
+vv(112, G1, [UPS3, ["form","Losa N112 S3: encofrado"]], {}, {1:"done",2:"done",3:"form"});
 s3(112, SNUC);
 vv(112, [...SPATA, "T05 fachada inf."], [["form","Losa N113 S1: encofrado"]], {1:"form"});
 vv(112, S3G, [["form","Losa N113 S1: terminar el encofrado"], ["form","Losa N113 S2: encofrado y escalera"]], {1:"form",2:"form"});
@@ -417,8 +417,8 @@ nada(113, 112, 113, 112, "Losa N113", [["nopour","Sin llenado"], ["steel","Losa 
 nada(113, 112, 113, 112, "Losa N113", [["nopour","Sin llenado"], ["steel","Losa N113 S2: herrería y escalera (9 h)"], REC], {1:"steel",2:"steel"});
 // mar 15/12: losa N113 S1 + S2 + T04; vie 18/12: S3, último llenado del año
 s12(113, VG.h0);
-vv(113, G1, [UPS3, ["form","Losa N113 S3: encofrado"]]);
-vv(113, VG.h3, [["steel","Losa N113 S3: herrería (7 h)"], ["form","Losa N113 S3: terminar el encofrado"]]);
+vv(113, G1, [UPS3, ["form","Losa N113 S3: encofrado"]], {}, {1:"done",2:"done",3:"form"});
+vv(113, VG.h3, [["steel","Losa N113 S3: herrería (7 h)"], ["form","Losa N113 S3: terminar el encofrado"]], {}, {1:"done",2:"done",3:"form"});
 s3(113, [], [["pour","Último llenado del año"]]);
 nada(113, 113, 114, 113, "Antes de la licencia", [["nopour","Sin hormigón: desencofrado y orden antes de la licencia"]]);
 nada(113, 113, 114, 113, "Limpieza antes de la licencia", [["nopour","Sin hormigón: tareas de limpieza antes de la licencia de la construcción"]]);
