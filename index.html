@@ -216,7 +216,7 @@ details.sup .notes{margin-top:10px}
     <li>Todos los pisos con la planta tipo; los retranqueos se ajustan después. Entre niveles, 2,88 m. Los m³ son los de la app, sin desperdicio; la escalera (1,8 m³) va con la losa S2.</li>
   </ul>
 </details>
-<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.7.2</footer>
+<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.7.3</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -487,7 +487,7 @@ function build(){
   scene.add(new THREE.AmbientLight(0xffffff, .62));
   const dl = new THREE.DirectionalLight(0xffffff, .75); dl.position.set(-20, 40, 25); scene.add(dl);
   const m = (c, o=1) => new THREE.MeshLambertMaterial({color:new THREE.Color(c), transparent:o<1, opacity:o});
-  mats = { esc:m("#e2b93b"), pour:m(css("--pour")), done:m("#a3aaa5"), pend:m("#dfe3de", .35), form:m(css("--form"), .9), formPart:m(css("--form"), .32), steel:m(css("--steel"), .85), base:m("#c9cec9") };
+  mats = { esc:m("#e2b93b"), pour:m(css("--pour")), done:m("#a3aaa5"), pend:m("#dfe3de", .35), form:m(css("--form"), .9), formPart:m(css("--form"), .32), steel:m(css("--steel"), .85), base:m("#c9cec9"), baseT:m("#c9cec9", .4), formT:m(css("--form"), .4) };
   const edge = new THREE.LineBasicMaterial({color:0x3a423d, transparent:true, opacity:.55});
   const all = DATA.sl.flatMap(s => s.p);
   const cx = (Math.min(...all.map(p=>p[1])) + Math.max(...all.map(p=>p[1])))/2*S;
@@ -496,6 +496,8 @@ function build(){
   const add = (geo, key) => { const mesh = new THREE.Mesh(geo, mats.pend); const g = new THREE.Group(); g.add(mesh); g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), edge)); root.add(g); mesh.userData.key = key; groups[key] = {g, mesh}; };
   DATA.sl.forEach((s,i) => add(prism(s.p, E, -E), "b"+(i+1)));
   DATA.els.forEach(e => { if (e.t !== "E") add(prism(e.p, H, 0), "v:"+e.c); });
+  // Verticales del piso de abajo que se llenan desfasados (d.xv): colgando bajo la losa base
+  DATA.els.forEach(e => { if (e.t !== "E") add(prism(e.p, H, -E - H), "x:"+e.c); });
   DATA.sl.forEach((s,i) => add(prism(s.p, E, H), "s"+(i+1)));
   // Losa N110: S2 con la esquina retranqueada y la escalera nueva (arriba: entre N109 y N110; abajo: colgando bajo la losa base)
   add(prismH(DATA.s2ret, DATA.s2retH, E, H), "s2r"); add(prismH(DATA.s2ret, DATA.s2retH, E, -E), "b2r");
@@ -511,13 +513,16 @@ function build(){
   });
 }
 function setDay(day){
-  [1,2,3].forEach(k => { groups["b"+k].mesh.material = mats[day.base[k] || "base"]; });
+  const hayXv = (day.xv || []).length > 0, bm = st => !hayXv || st === "pour" ? (st || "base") : (st === "form" || st === "formPart" ? "formT" : st === "steel" ? st : "baseT");
+  [1,2,3].forEach(k => { groups["b"+k].mesh.material = mats[bm(day.base[k])]; });
   DATA.els.forEach(e => { const g = groups["v:"+e.c]; if (g) g.mesh.material = mats[day.vert[e.c] || "pend"]; });
+  const xv = new Set((day.xv || []).map(x => x.c));
+  DATA.els.forEach(e => { const g = groups["x:"+e.c]; if (g) { g.g.visible = xv.has(e.c); g.mesh.material = mats.pour; } });
   [1,2,3].forEach(k => { const g = groups["s"+k], st = day.slab[k]; g.g.visible = !!st; if (st) g.mesh.material = mats[st]; });
   // N110 con retranqueo: arriba en los días de la losa N110; abajo en los días de las verticales N110 → N111
   const up = RETRANQUEO.includes(day.upN), bs = RETRANQUEO.includes(day.baseN), st2 = day.slab[2];
   groups.s2.g.visible = !!st2 && !up; groups.s2r.g.visible = !!st2 && up; if (st2) groups.s2r.mesh.material = mats[st2];
-  groups.b2.g.visible = !bs; groups.b2r.g.visible = bs; groups.b2r.mesh.material = mats[day.base[2] || "base"];
+  groups.b2.g.visible = !bs; groups.b2r.g.visible = bs; groups.b2r.mesh.material = mats[bm(day.base[2])];
   DATA.esc.forEach((q, i) => {
     groups["eu" + i].g.visible = up && !!st2; if (st2) groups["eu" + i].mesh.material = mats[st2 === "pour" ? "pour" : "esc"];
     groups["eb" + i].g.visible = bs; groups["eb" + i].mesh.material = mats[day.base[2] === "pour" ? "pour" : "esc"];
@@ -533,6 +538,11 @@ function etiqueta(key) {
     const e = DATA.els.find(x => x.c === key.slice(2)); if (!e) return "";
     const nom = e.c.startsWith("T01 escalera") ? (e.c.includes("pata") ? "Núcleo T01 (pata)" : "Núcleo T01") : `${TIPO[e.t] || ""} ${e.c}`;
     return `N${d.vfl} ${nom} · ${m(e.m3)} m³`;
+  }
+  if (key.startsWith("x:")) {
+    const x = (d.xv || []).find(y => y.c === key.slice(2)), e = DATA.els.find(y => y.c === key.slice(2)); if (!x || !e) return "";
+    const nom = e.c.startsWith("T01 escalera") ? (e.c.includes("pata") ? "Núcleo T01 (pata)" : "Núcleo T01") : `${TIPO[e.t] || ""} ${e.c}`;
+    return `N${x.n} ${nom} · ${m(e.m3)} m³ (piso de abajo)`;
   }
   const r = /^([sb])(\d)(r?)$/.exec(key);
   if (r) { const n = r[1] === "s" ? d.upN : d.baseN, k = +r[2]; const v = (RETRANQUEO.includes(n) && k === 2) ? 62.9 : M3SL[k]; return `Losa N${n} S${k} · ${m(v)} m³${k === 2 ? " + escalera" : ""}`; }
