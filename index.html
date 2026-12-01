@@ -216,7 +216,7 @@ details.sup .notes{margin-top:10px}
     <li>Todos los pisos con la planta tipo; los retranqueos se ajustan después. Entre niveles, 2,88 m. Los m³ son los de la app, sin desperdicio; la escalera (1,8 m³) va con la losa S2.</li>
   </ul>
 </details>
-<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.7.4</footer>
+<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.7.5</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -402,9 +402,10 @@ s12(111, [], [["nopour","E05 y T04 no llegaron: pasan al lunes"]]);
   vv(111, r, [["form","Losa N111 S3: encofrado"], ["pour","17 h: T04, D04A, E05 y pata de la escalera de N110 (grúa)"]], {}, {1:"done",2:"done",3:"form"});
   const d = DAYS[DAYS.length - 1]; d.xv = x.map(c => ({ c, n:110 }));
   d.o45 = Math.round((d.o45 + m3of(x)) * 10) / 10; d.what = "T04, D04A, E05 y pata (N110) + " + d.what; }
-// mar 1/12 (decidido en obra): losa N111 S3 + T05, G08, T02 inf, F07, núcleo T01, E09, D09, C09 y C09A
-s3(111, ["T05 fachada inf.", "G08", "T02 asc. inf. izq.", "F07", "T01 escalera nucleo", "E09", "D09", "C09", "C09A"]);
-vv(111, ["T01 escalera pata", "C07", "C08"], [["form","Losa N112 S1: encofrado"], ["form","Losa N112 S2: encofrado parcial y escalera (los pilares de S2 se terminan hoy)"]], {1:"form",2:"formPart"});
+// mar 1/12 (real): F07, T02 inf, E09, D09, C09 y C09A; la losa N111 S3 pasa al miércoles con el núcleo
+vv(111, ["F07", "T02 asc. inf. izq.", "E09", "D09", "C09", "C09A"], [["steel","Losa N111 S3: herrería"], ["nopour","Losa N111 S3 y núcleo T01 pasan a mañana"]], {}, {1:"done",2:"done",3:"steel"});
+// mié 2/12 (decidido en obra): losa N111 S3 + núcleo T01. Pendientes sin fecha: T05, G08, pata, C07, C08
+s3(111, ["T01 escalera nucleo"]);
 vv(111, S3G, [["steel","Losa N112 S1 y S2: herrería"], ["form","Losa N112 S2: terminar el encofrado"]], {1:"steel",2:"form"});
 // vie 4/12: losa N112 S1 + S2 + T04
 s12(112, VG.h0);
