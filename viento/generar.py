@@ -14,7 +14,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 # ---------- Configuración de obra ----------
-LAT, LON = -34.93, -54.93          # ubicación de la torre (ajustar al punto exacto)
+LAT, LON = -34.9513, -54.9370      # Summit Punta del Este (pin de Google Maps)
 LIMITE = 45                        # km/h de ráfaga a la altura de la grúa: grúa parada
 PRECAUCION = 38                    # km/h: referencia de obra, trabajar con cuidado
 SOBRE_LOSA = 6                     # la grúa trabaja ~6 m arriba de la última losa
