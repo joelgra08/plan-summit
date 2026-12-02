@@ -13,6 +13,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import croquis as cq
+
 # ---------- Configuración de obra ----------
 LAT, LON = -34.9513, -54.9370      # Summit Punta del Este (pin de Google Maps)
 LIMITE = 45                        # km/h de ráfaga a la altura de la grúa: grúa parada
@@ -205,7 +208,7 @@ def dibujar(filas, fecha, modo, alt, emitido, salida, fuente):
     for i, f in enumerate(filas):
         x0 = M + LW + i * CW; e = estado(f["rafaga_grua"])
         d.rounded_rectangle((x0 + 8, y + 14, x0 + CW - 8, y + RH - 14), 25, fill=COL_EST[e])
-        centro(x0, y + 14, CW, RH - 28, e, fnt("Bold", 26 if e == "OK" else 20), (255, 255, 255))
+        centro(x0, y + 14, CW, RH - 28, e, fnt("Bold", 26 if e == "OK" else (18 if e == "CUIDADO" else 20)), (255, 255, 255))
     y += RH
     d.line((M, y, W - M, y), fill=LINE, width=2)
 
@@ -235,7 +238,37 @@ def dibujar(filas, fecha, modo, alt, emitido, salida, fuente):
            font=fnt("Regular", 21), fill=MUTED)
     d.text((M, y + 30), f"Losa N{alt['losa']} a {alt['cota']:+.2f} m + {SOBRE_LOSA} m, según el plan de llenado · {fuente}".replace(".", ",", 1),
            font=fnt("Regular", 21), fill=MUTED)
-    img.save(salida)
+    return img
+
+
+def dif_ang(a, b): return abs((a - b + 180) % 360 - 180)
+
+
+def agregar_croquis(tarjeta, filas):
+    """Croquis debajo de la tarjeta: uno si el viento no cambia; dos (mañana/tarde) si rota 45° o más."""
+    turnos = [("Mañana", max(filas[:3], key=lambda x: x["rafaga_grua"])),
+              ("Tarde", max(filas[3:], key=lambda x: x["rafaga_grua"]))]
+    W = tarjeta.width
+    if dif_ang(turnos[0][1]["dir"], turnos[1][1]["dir"]) < 45:
+        p = max((t[1] for t in turnos), key=lambda x: x["rafaga_grua"]); e = estado(p["rafaga_grua"])
+        im = cq.croquis(p["dir"], COL_EST[e], f"Viento del {cardinal(p['dir'])}",
+                        f"Ráfaga en grúa ~{p['rafaga_grua']} km/h ({p['bloque']} h) · grúa {e.lower()}")
+        s = W - 80
+        cro = Image.new("RGB", (W, s + 40), BG); cro.paste(im.resize((s, s), Image.LANCZOS), (40, 0))
+    else:
+        s = (W - 80 - 16) // 2
+        cro = Image.new("RGB", (W, s + 40), BG)
+        for i, (nom, p) in enumerate(turnos):
+            e = estado(p["rafaga_grua"])
+            im = cq.croquis(p["dir"], COL_EST[e], f"{nom} · del {cardinal(p['dir'])}",
+                            f"~{p['rafaga_grua']} km/h ({p['bloque']} h) · {e.lower()}")
+            cro.paste(im.resize((s, s), Image.LANCZOS), (40 + i * (s + 16), 0))
+    sep = 40
+    out = Image.new("RGB", (W, tarjeta.height + sep + cro.height), BG)
+    out.paste(tarjeta, (0, 0))
+    ImageDraw.Draw(out).line((40, tarjeta.height + sep // 2, W - 40, tarjeta.height + sep // 2), fill=LINE, width=2)
+    out.paste(cro, (0, tarjeta.height + sep))
+    return out
 
 
 def main():
@@ -248,7 +281,9 @@ def main():
     filas = armar_bloques(h, fecha, alt["altura"])
     nombre = "hoy" if modo == "hoy" else "manana"
     fuente = "Datos de ejemplo (Windguru 2/12)" if demo else "Open-Meteo"
-    dibujar(filas, fecha, modo, alt, ahora.strftime("%d/%m %H:%M"), AQUI / f"{nombre}.png", fuente)
+    cq.cargar_sectores(alt["sectores"])
+    tarjeta = dibujar(filas, fecha, modo, alt, ahora.strftime("%d/%m %H:%M"), None, fuente)
+    agregar_croquis(tarjeta, filas).save(AQUI / f"{nombre}.png")
     (AQUI / f"{nombre}.json").write_text(json.dumps(
         {"fecha": fecha.isoformat(), "emitido": ahora.isoformat(timespec="minutes"), "losa": alt["losa"],
          "altura_grua": alt["altura"], "limite": LIMITE, "precaucion": PRECAUCION, "bloques": filas,
