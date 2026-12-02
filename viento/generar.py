@@ -319,6 +319,12 @@ def main():
         {"fecha": fecha.isoformat(), "emitido": ahora.isoformat(timespec="minutes"), "losa": alt["losa"],
          "altura_grua": alt["altura"], "limite": LIMITE, "precaucion": PRECAUCION, "bloques": filas,
          "resumen": resumen(filas)[1]}, ensure_ascii=False, indent=1))
+    if modo == "hoy":   # historial: una imagen por día de pronóstico (se sobrescribe si se corre dos veces)
+        import shutil
+        hist = AQUI / "historial"; hist.mkdir(exist_ok=True)
+        f_ = json.loads((AQUI / "hoy.json").read_text())["fecha"]
+        shutil.copyfile(AQUI / "hoy.png", hist / f"{f_}.png")
+        shutil.copyfile(AQUI / "hoy.json", hist / f"{f_}.json")
     print(f"{nombre}.png -> {fecha} · N{alt['losa']} · grúa a ~{alt['altura']} m · {resumen(filas)[1]}")
 
 

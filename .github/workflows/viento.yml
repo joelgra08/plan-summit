@@ -46,6 +46,7 @@ jobs:
           git config user.name "viento-bot"
           git config user.email "viento-bot@users.noreply.github.com"
           git add viento/*.png viento/*.json
+          if [ -d viento/historial ]; then git add viento/historial; fi
           git diff --cached --quiet && exit 0
           git commit -m "viento: ${{ steps.modo.outputs.modo }} $(TZ=America/Montevideo date +'%d/%m %H:%M')"
           git pull --rebase origin main
