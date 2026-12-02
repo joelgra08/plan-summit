@@ -1,0 +1,52 @@
+name: Reporte de viento
+
+on:
+  schedule:
+    - cron: "45 8 * * 1-5"    # 05:45 Montevideo (UTC-3), lunes a viernes: pronóstico del día
+    - cron: "30 21 * * 1-5"   # 18:30 Montevideo, lunes a viernes: pronóstico del próximo día hábil
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "hoy o manana"
+        default: "hoy"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: viento
+  cancel-in-progress: false
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: pip install pillow
+      - name: Elegir modo
+        id: modo
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "modo=${{ inputs.modo }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "45 8 * * 1-5" ]; then
+            echo "modo=hoy" >> "$GITHUB_OUTPUT"
+          else
+            echo "modo=manana" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Generar imagen
+        run: python viento/generar.py ${{ steps.modo.outputs.modo }}
+      - name: Publicar
+        run: |
+          git config user.name "viento-bot"
+          git config user.email "viento-bot@users.noreply.github.com"
+          git add viento/*.png viento/*.json
+          git diff --cached --quiet && exit 0
+          git commit -m "viento: ${{ steps.modo.outputs.modo }} $(TZ=America/Montevideo date +'%d/%m %H:%M')"
+          git pull --rebase origin main
+          git push

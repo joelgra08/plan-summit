@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="../favicon-decc.png">
+<meta name="theme-color" content="#33383b">
+<title>Viento · Summit</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{--bg:#f1f2ef;--fg:#1e2622;--muted:#646e68;--line:#d4d8d2;--panel:#fbfbf8;--pour:#e0522b;
+  --display:"Archivo",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme: dark){:root{--bg:#141916;--fg:#e3e7e2;--muted:#9ba59e;--line:#2d3530;--panel:#1c221e;--pour:#f06a42;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5}
+.top{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#33383b;color:#fff}
+.top a{color:#fff;text-decoration:none;font-weight:600;border:1px solid #ffffff55;border-radius:6px;padding:4px 10px}
+.top .tt{font-family:var(--display);font-weight:800;font-size:18px;margin:0;flex:1}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 56px;display:grid;gap:22px}
+.eye{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,5vw,40px);line-height:1.05;margin:4px 0 6px}
+.lead{margin:0;color:var(--muted);max-width:72ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:10px;align-content:start}
+.card h2{font-family:var(--display);font-weight:800;font-size:20px;margin:0}
+.card .meta{font-size:13px;color:var(--muted)}
+.card img{width:100%;height:auto;border-radius:6px;border:1px solid var(--line);background:#fff}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns button,.btns a{font:600 15px var(--body);padding:9px 14px;border-radius:6px;border:1px solid var(--fg);background:var(--fg);color:var(--bg);cursor:pointer;text-decoration:none}
+.btns .sec{background:transparent;color:var(--fg)}
+.falta{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:6px}
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="../">‹ Plan</a>
+  <p class="tt">Viento Summit</p>
+</header>
+<div class="wrap">
+  <header>
+    <div class="eye">Summit · Torre · grúa</div>
+    <h1>Reporte de viento</h1>
+    <p class="lead">Se actualiza solo de lunes a viernes: a las 5:45, con el pronóstico del día, y a las 18:30, con el del próximo día hábil. La ráfaga en grúa se calcula a la altura de la última losa del plan + 6 m. Grúa parada desde 45 km/h y precaución desde 38.</p>
+  </header>
+  <div class="grid">
+    <section class="card" data-n="hoy"><h2>Hoy</h2><div class="meta"></div><img alt="Pronóstico de viento del día"><div class="btns"></div></section>
+    <section class="card" data-n="manana"><h2>Mañana</h2><div class="meta"></div><img alt="Pronóstico de viento del próximo día hábil"><div class="btns"></div></section>
+  </div>
+</div>
+<script>
+const v = "?v=" + Date.now();   // evita que el celular muestre una imagen vieja
+document.querySelectorAll(".card").forEach(async card => {
+  const n = card.dataset.n, img = card.querySelector("img"), meta = card.querySelector(".meta"), btns = card.querySelector(".btns");
+  try {
+    const r = await fetch(n + ".json" + v); if (!r.ok) throw 0;
+    const j = await r.json();
+    const [y, m, d] = j.fecha.split("-");
+    meta.textContent = `${d}/${m} · ${j.resumen} · emitido ${j.emitido.slice(8,10)}/${j.emitido.slice(5,7)} ${j.emitido.slice(11,16)}`;
+  } catch (e) { meta.textContent = ""; }
+  img.onerror = () => { img.replaceWith(Object.assign(document.createElement("div"), {className:"falta", textContent:"Todavía no se generó esta imagen."})); btns.remove(); };
+  img.src = n + ".png" + v;
+  const archivo = `viento-summit-${n}.png`;
+  const share = document.createElement("button"); share.textContent = "Compartir (WhatsApp)";
+  share.onclick = async () => {
+    try {
+      const blob = await (await fetch(n + ".png" + v)).blob();
+      const file = new File([blob], archivo, {type: "image/png"});
+      if (navigator.canShare && navigator.canShare({files: [file]})) await navigator.share({files: [file]});
+      else alertaDescarga();
+    } catch (e) { if (e.name !== "AbortError") alertaDescarga(); }
+  };
+  const dl = Object.assign(document.createElement("a"), {className: "sec", textContent: "Descargar", href: n + ".png" + v, download: archivo});
+  function alertaDescarga(){ dl.click(); }
+  btns.append(share, dl);
+});
+</script>
+</body>
+</html>

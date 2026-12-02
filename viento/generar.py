@@ -1,0 +1,260 @@
+"""Reporte de viento para la grúa de la obra Summit.
+
+Genera viento/hoy.png (pronóstico del día, se corre 05:45) o viento/manana.png
+(pronóstico del próximo día hábil, se corre 18:30) con datos de Open-Meteo.
+
+Uso:
+  python viento/generar.py hoy
+  python viento/generar.py manana
+  python viento/generar.py hoy --demo     (datos de ejemplo, sin internet)
+"""
+import json, math, subprocess, sys, urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+
+# ---------- Configuración de obra ----------
+LAT, LON = -34.93, -54.93          # ubicación de la torre (ajustar al punto exacto)
+LIMITE = 45                        # km/h de ráfaga a la altura de la grúa: grúa parada
+PRECAUCION = 38                    # km/h: referencia de obra, trabajar con cuidado
+SOBRE_LOSA = 6                     # la grúa trabaja ~6 m arriba de la última losa
+BLOQUES = [7, 9, 11, 13, 15, 17]   # bloques de 2 h, de 7 a 19 h
+TZ = timezone(timedelta(hours=-3))  # Montevideo (sin horario de verano)
+
+AQUI = Path(__file__).resolve().parent
+RAIZ = AQUI.parent
+DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
+
+
+# ---------- Datos ----------
+def fecha_objetivo(modo, ahora):
+    d = ahora.date()
+    if modo == "manana":
+        d += timedelta(days=1)
+        while d.weekday() >= 5:      # sáb/dom -> lunes
+            d += timedelta(days=1)
+    return d
+
+
+def altura_grua(fecha):
+    out = subprocess.run(["node", str(AQUI / "altura.js"), str(RAIZ / "index.html"), fecha.isoformat()],
+                         capture_output=True, text=True, check=True).stdout
+    info = json.loads(out)
+    info["altura"] = round(info["cota"] + SOBRE_LOSA)
+    return info
+
+
+def pedir_open_meteo():
+    vars_ = "wind_speed_10m,wind_speed_80m,wind_speed_120m,wind_gusts_10m,wind_direction_10m,temperature_2m,precipitation"
+    url = (f"https://api.open-meteo.com/v1/forecast?latitude={LAT}&longitude={LON}&hourly={vars_}"
+           f"&timezone=America%2FMontevideo&forecast_days=4&wind_speed_unit=kmh")
+    with urllib.request.urlopen(url, timeout=30) as r:
+        return json.load(r)["hourly"]
+
+
+def datos_demo(fecha):
+    # Los datos de Windguru del 2/12/2026 (Parada 31), hora a hora, para probar sin internet
+    v = [48, 50, 51, 51, 51, 51, 49, 48, 46, 45, 44, 42]
+    g = [65, 65, 66, 66, 65, 64, 63, 61, 59, 57, 55, 53]
+    h = {k: [] for k in ["time", "wind_speed_10m", "wind_speed_80m", "wind_speed_120m", "wind_gusts_10m",
+                          "wind_direction_10m", "temperature_2m", "precipitation"]}
+    for i in range(24):
+        j = min(max(i - 7, 0), 11)
+        h["time"].append(f"{fecha.isoformat()}T{i:02d}:00")
+        h["wind_speed_10m"].append(v[j]); h["wind_speed_80m"].append(v[j] * 1.3); h["wind_speed_120m"].append(v[j] * 1.37)
+        h["wind_gusts_10m"].append(g[j]); h["wind_direction_10m"].append(205)
+        h["temperature_2m"].append(19 - j * 0.35); h["precipitation"].append(0.1 if j < 2 else 0)
+    return h
+
+
+def factor_altura(v10, v80, v120, z):
+    """Cuánto más sopla a z metros que a 10 m, según el perfil que da el propio modelo (ley potencial)."""
+    if v10 <= 1:
+        return (z / 10) ** 0.14
+    if z <= 80:
+        a = math.log(max(v80, v10) / v10) / math.log(8)
+    else:
+        a = math.log(max(v120, v10) / v10) / math.log(12)
+    a = min(max(a, 0.08), 0.35)
+    return (z / 10) ** a
+
+
+def armar_bloques(h, fecha, z):
+    idx = {t: i for i, t in enumerate(h["time"])}
+    filas = []
+    for b in BLOQUES:
+        ii = [idx[f"{fecha.isoformat()}T{x:02d}:00"] for x in (b, b + 1)]
+        g_grua = [h["wind_gusts_10m"][i] * factor_altura(h["wind_speed_10m"][i], h["wind_speed_80m"][i],
+                                                         h["wind_speed_120m"][i], z) for i in ii]
+        dx = sum(math.sin(math.radians(h["wind_direction_10m"][i])) for i in ii)
+        dy = sum(math.cos(math.radians(h["wind_direction_10m"][i])) for i in ii)
+        filas.append({
+            "bloque": f"{b:02d}–{b + 2:02d}",
+            "viento": round(max(h["wind_speed_10m"][i] for i in ii)),
+            "rafaga": round(max(h["wind_gusts_10m"][i] for i in ii)),
+            "rafaga_grua": round(max(g_grua)),
+            "dir": math.degrees(math.atan2(dx, dy)) % 360,
+            "temp": round(sum(h["temperature_2m"][i] for i in ii) / 2),
+            "lluvia": round(sum(h["precipitation"][i] for i in ii), 1),
+        })
+    return filas
+
+
+def estado(r):
+    if r >= LIMITE: return "PARADA"
+    if r >= PRECAUCION: return "OJO"
+    return "OK"
+
+
+# ---------- Imagen ----------
+INK = (25, 27, 31); MUTED = (105, 110, 118); LINE = (225, 225, 225); BG = (255, 255, 255)
+COL_EST = {"PARADA": (205, 40, 40), "OJO": (225, 150, 15), "OK": (35, 150, 75)}
+ESCALA = [(0, (255, 255, 255)), (10, (180, 230, 255)), (20, (120, 230, 140)), (30, (240, 240, 60)),
+          (38, (255, 170, 40)), (45, (250, 70, 60)), (60, (230, 30, 120)), (75, (170, 40, 200))]
+
+
+def fnt(peso, tam): return ImageFont.truetype(str(AQUI / "fonts" / f"Inter-{peso}.otf"), tam)
+
+
+def color(v):
+    for (a, ca), (b, cb) in zip(ESCALA, ESCALA[1:]):
+        if v <= b:
+            t = (v - a) / (b - a)
+            return tuple(round(ca[k] + (cb[k] - ca[k]) * t) for k in range(3))
+    return ESCALA[-1][1]
+
+
+def color_texto(c): return INK if sum(c) > 450 else (255, 255, 255)
+
+
+def cardinal(g):
+    p = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"]
+    return p[round(g / 22.5) % 16]
+
+
+def resumen(filas):
+    est = [estado(f["rafaga_grua"]) for f in filas]
+    if all(e == "PARADA" for e in est):
+        return "PARADA", "GRÚA PARADA TODO EL DÍA"
+    if all(e == "OK" for e in est):
+        return "OK", "GRÚA OK TODO EL DÍA"
+    # tramos seguidos con el mismo estado: "OK 7 a 11 h · Ojo 11 a 13 h · Parada 13 a 19 h"
+    partes, i = [], 0
+    nombres = {"OK": "OK", "OJO": "Ojo", "PARADA": "Parada"}
+    while i < len(est):
+        j = i
+        while j + 1 < len(est) and est[j + 1] == est[i]:
+            j += 1
+        partes.append(f"{nombres[est[i]]} {BLOQUES[i]} a {BLOQUES[j] + 2} h")
+        i = j + 1
+    peor = "PARADA" if "PARADA" in est else "OJO"
+    return peor, " · ".join(partes)
+
+
+def dibujar(filas, fecha, modo, alt, emitido, salida, fuente):
+    W, H = 1080, 1180
+    img = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(img)
+    M = 40; LW = 300; CW = (W - 2 * M - LW) / len(filas); RH = 78
+
+    def centro(x0, y0, w, h, s, f, fill):
+        tw = d.textlength(s, font=f); bb = f.getbbox(s)
+        d.text((x0 + (w - tw) / 2, y0 + (h - (bb[3] + bb[1])) / 2), s, font=f, fill=fill)
+
+    titulo = "Pronóstico del día" if modo == "hoy" else "Pronóstico para mañana"
+    d.text((M, 36), "OBRA SUMMIT · Punta del Este", font=fnt("SemiBold", 28), fill=MUTED)
+    d.text((M, 72), f"Viento · {DIAS[fecha.weekday()]} {fecha.day}/{fecha.month}", font=fnt("Bold", 56), fill=INK)
+    d.text((M, 142), f"{titulo} · emitido {emitido}", font=fnt("Regular", 28), fill=MUTED)
+
+    y = 210
+    d.rectangle((M, y, W - M, y + 64), fill=(242, 243, 245))
+    d.text((M + 14, y + 16), "Hora", font=fnt("SemiBold", 28), fill=MUTED)
+    for i, f in enumerate(filas):
+        centro(M + LW + i * CW, y, CW, 64, f["bloque"], fnt("Bold", 28), INK)
+    y += 64
+
+    def fila(lab, sub, clave, colorear=True, negrita=False, fmt=str):
+        nonlocal y
+        d.text((M + 14, y + 12), lab, font=fnt("SemiBold", 28), fill=INK)
+        d.text((M + 14, y + 46), sub, font=fnt("Regular", 20), fill=MUTED)
+        for i, f in enumerate(filas):
+            x0 = M + LW + i * CW; v = f[clave]
+            c = color(v) if colorear else BG
+            d.rectangle((x0 + 2, y + 2, x0 + CW - 2, y + RH - 2), fill=c)
+            centro(x0, y, CW, RH, fmt(v), fnt("Bold" if negrita else "SemiBold", 32), color_texto(c) if colorear else INK)
+        y += RH
+        d.line((M, y, W - M, y), fill=LINE, width=2)
+
+    fila("Viento", "medio máx., km/h a 10 m", "viento")
+    fila("Ráfagas", "máx., km/h a 10 m", "rafaga")
+    fila("Ráfaga en grúa", f"km/h a ~{alt['altura']} m (N{alt['losa']} + {SOBRE_LOSA} m)", "rafaga_grua", negrita=True)
+
+    d.text((M + 14, y + 12), "Dirección", font=fnt("SemiBold", 28), fill=INK)
+    d.text((M + 14, y + 46), "letras: de dónde viene", font=fnt("Regular", 20), fill=MUTED)
+    for i, f in enumerate(filas):
+        cx = M + LW + i * CW + CW / 2; cy = y + 32
+        a = math.radians(f["dir"] + 180)               # la flecha apunta hacia donde va, como en Windguru
+        dx, dy = math.sin(a), -math.cos(a); L = 22
+        d.line(((cx - dx * L, cy - dy * L), (cx + dx * (L - 12), cy + dy * (L - 12))), fill=INK, width=6)
+        bx, by = cx + dx * (L - 16), cy + dy * (L - 16); px, py = -dy, dx
+        d.polygon([(cx + dx * L, cy + dy * L), (bx + px * 11, by + py * 11), (bx - px * 11, by - py * 11)], fill=INK)
+        centro(M + LW + i * CW, y + 54, CW, 26, cardinal(f["dir"]), fnt("Medium", 20), MUTED)
+    y += RH + 8
+    d.line((M, y, W - M, y), fill=LINE, width=2)
+
+    d.text((M + 14, y + 22), "Grúa", font=fnt("Bold", 30), fill=INK)
+    for i, f in enumerate(filas):
+        x0 = M + LW + i * CW; e = estado(f["rafaga_grua"])
+        d.rounded_rectangle((x0 + 8, y + 14, x0 + CW - 8, y + RH - 14), 25, fill=COL_EST[e])
+        centro(x0, y + 14, CW, RH - 28, e, fnt("Bold", 22 if e == "PARADA" else 26), (255, 255, 255))
+    y += RH
+    d.line((M, y, W - M, y), fill=LINE, width=2)
+
+    fila("Temperatura", "°C promedio", "temp", colorear=False)
+    fila("Lluvia", "mm en el bloque", "lluvia", colorear=False,
+         fmt=lambda v: f"{v:.1f}".replace(".", ",") if v else "–")
+
+    y += 30
+    peor, texto = resumen(filas)
+    pico = max(filas, key=lambda f: f["rafaga_grua"])
+    titulo_b = texto if peor in ("PARADA", "OK") and "·" not in texto else ("GRÚA CON RESTRICCIONES" if peor == "PARADA" else "PRECAUCIÓN")
+    d.rounded_rectangle((M, y, W - M, y + 130), 20, fill=COL_EST[peor])
+    d.text((M + 30, y + 18), titulo_b, font=fnt("Bold", 44), fill="white")
+    sub = (f"Ráfaga máx. en grúa ~{pico['rafaga_grua']} km/h ({pico['bloque']} h) · límite {LIMITE} km/h"
+           if "·" not in texto else texto)
+    d.text((M + 30, y + 78), sub, font=fnt("Medium", 26), fill="white")
+    y += 160
+
+    d.text((M, y), "Escala km/h", font=fnt("Medium", 22), fill=MUTED)
+    xs = M + 150; sw = (W - M - xs) / 8
+    for k, v in enumerate([10, 20, 30, 38, 45, 60, 75, 90]):
+        c = color(v - 1)
+        d.rectangle((xs + k * sw, y - 2, xs + (k + 1) * sw - 3, y + 30), fill=c)
+        centro(xs + k * sw, y - 2, sw, 32, f"<{v}" if v < 90 else "75+", fnt("Medium", 20), color_texto(c))
+    y += 56
+    d.text((M, y), f"Grúa parada con ráfaga de {LIMITE} km/h o más a la altura de la grúa · precaución desde {PRECAUCION}.",
+           font=fnt("Regular", 21), fill=MUTED)
+    d.text((M, y + 30), f"Losa N{alt['losa']} a {alt['cota']:+.2f} m + {SOBRE_LOSA} m, según el plan de llenado · {fuente}".replace(".", ",", 1),
+           font=fnt("Regular", 21), fill=MUTED)
+    img.save(salida)
+
+
+def main():
+    modo = sys.argv[1] if len(sys.argv) > 1 else "hoy"
+    demo = "--demo" in sys.argv
+    ahora = datetime.now(TZ)
+    fecha = fecha_objetivo(modo, ahora)
+    alt = altura_grua(fecha)
+    h = datos_demo(fecha) if demo else pedir_open_meteo()
+    filas = armar_bloques(h, fecha, alt["altura"])
+    nombre = "hoy" if modo == "hoy" else "manana"
+    fuente = "Datos de ejemplo (Windguru 2/12)" if demo else "Open-Meteo"
+    dibujar(filas, fecha, modo, alt, ahora.strftime("%d/%m %H:%M"), AQUI / f"{nombre}.png", fuente)
+    (AQUI / f"{nombre}.json").write_text(json.dumps(
+        {"fecha": fecha.isoformat(), "emitido": ahora.isoformat(timespec="minutes"), "losa": alt["losa"],
+         "altura_grua": alt["altura"], "limite": LIMITE, "precaucion": PRECAUCION, "bloques": filas,
+         "resumen": resumen(filas)[1]}, ensure_ascii=False, indent=1))
+    print(f"{nombre}.png -> {fecha} · N{alt['losa']} · grúa a ~{alt['altura']} m · {resumen(filas)[1]}")
+
+
+if __name__ == "__main__":
+    main()
