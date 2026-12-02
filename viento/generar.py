@@ -244,7 +244,7 @@ def dibujar(filas, fecha, modo, alt, emitido, salida, fuente):
 def dif_ang(a, b): return abs((a - b + 180) % 360 - 180)
 
 
-def agregar_croquis(tarjeta, filas):
+def agregar_croquis(tarjeta, filas, nota=None):
     """Croquis debajo de la tarjeta: uno si el viento no cambia; dos (mañana/tarde) si rota 45° o más."""
     turnos = [("Mañana", max(filas[:3], key=lambda x: x["rafaga_grua"])),
               ("Tarde", max(filas[3:], key=lambda x: x["rafaga_grua"]))]
@@ -268,6 +268,25 @@ def agregar_croquis(tarjeta, filas):
     out.paste(tarjeta, (0, 0))
     ImageDraw.Draw(out).line((40, tarjeta.height + sep // 2, W - 40, tarjeta.height + sep // 2), fill=LINE, width=2)
     out.paste(cro, (0, tarjeta.height + sep))
+    if nota:
+        fn = fnt("Regular", 22); lineas = []
+        for parrafo in nota:
+            linea = ""
+            for pal in parrafo.split():
+                prueba = (linea + " " + pal).strip()
+                if fn.getlength(prueba) > W - 80 and linea:
+                    lineas.append(linea); linea = pal
+                else:
+                    linea = prueba
+            lineas.append(linea)
+        alto = 30 + len(lineas) * 31 + 30
+        pie = Image.new("RGB", (W, alto), BG); dp = ImageDraw.Draw(pie)
+        dp.line((40, 6, W - 40, 6), fill=LINE, width=2)
+        for i, l in enumerate(lineas):
+            dp.text((40, 26 + i * 31), l, font=fnt("SemiBold", 22) if i == 0 else fn, fill=MUTED)
+        final = Image.new("RGB", (W, out.height + alto), BG)
+        final.paste(out, (0, 0)); final.paste(pie, (0, out.height))
+        out = final
     return out
 
 
@@ -283,7 +302,19 @@ def main():
     fuente = "Datos de ejemplo (Windguru 2/12)" if demo else "Open-Meteo"
     cq.cargar_sectores(alt["sectores"])
     tarjeta = dibujar(filas, fecha, modo, alt, ahora.strftime("%d/%m %H:%M"), None, fuente)
-    agregar_croquis(tarjeta, filas).save(AQUI / f"{nombre}.png")
+    nota = None if demo else [
+        "De dónde sale la información",
+        f"Pronóstico hora a hora de Open-Meteo (open-meteo.com), que combina modelos meteorológicos "
+        f"globales y regionales, para el punto exacto de la obra "
+        f"({LAT:.4f}; {LON:.4f}).".replace("{:.4f}".format(LAT), "{:.4f}".format(LAT).replace(".", ","))
+        .replace("{:.4f}".format(LON), "{:.4f}".format(LON).replace(".", ",")),
+        f"La ráfaga en grúa se estima con el perfil de viento en altura que da el mismo pronóstico, a la altura de la "
+        f"losa del día según el plan de llenado + {SOBRE_LOSA} m. Límites de obra: cuidado desde {PRECAUCION} km/h, "
+        f"grúa parada desde {LIMITE} km/h.",
+        f"Es un pronóstico, no una medición: manda siempre el anemómetro de la grúa. "
+        f"Generado automáticamente el {ahora.strftime('%d/%m/%Y %H:%M')}.",
+    ]
+    agregar_croquis(tarjeta, filas, nota).save(AQUI / f"{nombre}.png")
     (AQUI / f"{nombre}.json").write_text(json.dumps(
         {"fecha": fecha.isoformat(), "emitido": ahora.isoformat(timespec="minutes"), "losa": alt["losa"],
          "altura_grua": alt["altura"], "limite": LIMITE, "precaucion": PRECAUCION, "bloques": filas,
