@@ -1,0 +1,65 @@
+{
+ "fecha": "2026-12-02",
+ "emitido": "2026-12-02T17:17-03:00",
+ "losa": 111,
+ "altura_grua": 39,
+ "limite": 45,
+ "precaucion": 38,
+ "bloques": [
+  {
+   "bloque": "07–09",
+   "viento": 40,
+   "rafaga": 78,
+   "rafaga_grua": 93,
+   "dir": 194.0,
+   "temp": 19,
+   "lluvia": 0.7
+  },
+  {
+   "bloque": "09–11",
+   "viento": 42,
+   "rafaga": 82,
+   "rafaga_grua": 98,
+   "dir": 185.99999999999997,
+   "temp": 18,
+   "lluvia": 0.4
+  },
+  {
+   "bloque": "11–13",
+   "viento": 36,
+   "rafaga": 76,
+   "rafaga_grua": 91,
+   "dir": 192.0,
+   "temp": 17,
+   "lluvia": 0.2
+  },
+  {
+   "bloque": "13–15",
+   "viento": 39,
+   "rafaga": 77,
+   "rafaga_grua": 92,
+   "dir": 194.5,
+   "temp": 17,
+   "lluvia": 0.2
+  },
+  {
+   "bloque": "15–17",
+   "viento": 36,
+   "rafaga": 72,
+   "rafaga_grua": 86,
+   "dir": 199.99999999999997,
+   "temp": 16,
+   "lluvia": 0.0
+  },
+  {
+   "bloque": "17–19",
+   "viento": 36,
+   "rafaga": 71,
+   "rafaga_grua": 85,
+   "dir": 197.0,
+   "temp": 15,
+   "lluvia": 0.0
+  }
+ ],
+ "resumen": "GRÚA PARADA TODO EL DÍA"
+}
