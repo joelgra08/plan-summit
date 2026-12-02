@@ -102,13 +102,13 @@ def armar_bloques(h, fecha, z):
 
 def estado(r):
     if r >= LIMITE: return "PARADA"
-    if r >= PRECAUCION: return "OJO"
+    if r >= PRECAUCION: return "CUIDADO"
     return "OK"
 
 
 # ---------- Imagen ----------
 INK = (25, 27, 31); MUTED = (105, 110, 118); LINE = (225, 225, 225); BG = (255, 255, 255)
-COL_EST = {"PARADA": (205, 40, 40), "OJO": (225, 150, 15), "OK": (35, 150, 75)}
+COL_EST = {"PARADA": (205, 40, 40), "CUIDADO": (225, 150, 15), "OK": (35, 150, 75)}
 ESCALA = [(0, (255, 255, 255)), (10, (180, 230, 255)), (20, (120, 230, 140)), (30, (240, 240, 60)),
           (38, (255, 170, 40)), (45, (250, 70, 60)), (60, (230, 30, 120)), (75, (170, 40, 200))]
 
@@ -138,16 +138,16 @@ def resumen(filas):
         return "PARADA", "GRÚA PARADA TODO EL DÍA"
     if all(e == "OK" for e in est):
         return "OK", "GRÚA OK TODO EL DÍA"
-    # tramos seguidos con el mismo estado: "OK 7 a 11 h · Ojo 11 a 13 h · Parada 13 a 19 h"
+    # tramos seguidos con el mismo estado: "OK 7 a 11 h · Cuidado 11 a 13 h · Parada 13 a 19 h"
     partes, i = [], 0
-    nombres = {"OK": "OK", "OJO": "Ojo", "PARADA": "Parada"}
+    nombres = {"OK": "OK", "CUIDADO": "Cuidado", "PARADA": "Parada"}
     while i < len(est):
         j = i
         while j + 1 < len(est) and est[j + 1] == est[i]:
             j += 1
         partes.append(f"{nombres[est[i]]} {BLOQUES[i]} a {BLOQUES[j] + 2} h")
         i = j + 1
-    peor = "PARADA" if "PARADA" in est else "OJO"
+    peor = "PARADA" if "PARADA" in est else "CUIDADO"
     return peor, " · ".join(partes)
 
 
@@ -205,7 +205,7 @@ def dibujar(filas, fecha, modo, alt, emitido, salida, fuente):
     for i, f in enumerate(filas):
         x0 = M + LW + i * CW; e = estado(f["rafaga_grua"])
         d.rounded_rectangle((x0 + 8, y + 14, x0 + CW - 8, y + RH - 14), 25, fill=COL_EST[e])
-        centro(x0, y + 14, CW, RH - 28, e, fnt("Bold", 22 if e == "PARADA" else 26), (255, 255, 255))
+        centro(x0, y + 14, CW, RH - 28, e, fnt("Bold", 26 if e == "OK" else 20), (255, 255, 255))
     y += RH
     d.line((M, y, W - M, y), fill=LINE, width=2)
 
@@ -216,7 +216,7 @@ def dibujar(filas, fecha, modo, alt, emitido, salida, fuente):
     y += 30
     peor, texto = resumen(filas)
     pico = max(filas, key=lambda f: f["rafaga_grua"])
-    titulo_b = texto if peor in ("PARADA", "OK") and "·" not in texto else ("GRÚA CON RESTRICCIONES" if peor == "PARADA" else "PRECAUCIÓN")
+    titulo_b = texto if peor in ("PARADA", "OK") and "·" not in texto else ("GRÚA CON RESTRICCIONES" if peor == "PARADA" else "CUIDADO")
     d.rounded_rectangle((M, y, W - M, y + 130), 20, fill=COL_EST[peor])
     d.text((M + 30, y + 18), titulo_b, font=fnt("Bold", 44), fill="white")
     sub = (f"Ráfaga máx. en grúa ~{pico['rafaga_grua']} km/h ({pico['bloque']} h) · límite {LIMITE} km/h"
@@ -231,7 +231,7 @@ def dibujar(filas, fecha, modo, alt, emitido, salida, fuente):
         d.rectangle((xs + k * sw, y - 2, xs + (k + 1) * sw - 3, y + 30), fill=c)
         centro(xs + k * sw, y - 2, sw, 32, f"<{v}" if v < 90 else "75+", fnt("Medium", 20), color_texto(c))
     y += 56
-    d.text((M, y), f"Grúa parada con ráfaga de {LIMITE} km/h o más a la altura de la grúa · precaución desde {PRECAUCION}.",
+    d.text((M, y), f"Grúa parada con ráfaga de {LIMITE} km/h o más a la altura de la grúa · cuidado desde {PRECAUCION}.",
            font=fnt("Regular", 21), fill=MUTED)
     d.text((M, y + 30), f"Losa N{alt['losa']} a {alt['cota']:+.2f} m + {SOBRE_LOSA} m, según el plan de llenado · {fuente}".replace(".", ",", 1),
            font=fnt("Regular", 21), fill=MUTED)
