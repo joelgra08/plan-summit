@@ -1,8 +1,9 @@
 {
  "fecha": "2026-12-04",
- "emitido": "2026-12-03T06:57-03:00",
+ "emitido": "2026-12-03T07:02-03:00",
  "losa": 111,
  "altura_grua": 39,
+ "parada_viento_medio": 38,
  "limite": 45,
  "precaucion": 38,
  "bloques": [
@@ -61,5 +62,5 @@
    "lluvia": 0.0
   }
  ],
- "resumen": "GRÚA PARADA TODO EL DÍA"
+ "resumen": "Cuidado 7 a 19 h"
 }
