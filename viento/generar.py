@@ -52,8 +52,16 @@ def pedir_open_meteo():
     vars_ = "wind_speed_10m,wind_speed_80m,wind_speed_120m,wind_gusts_10m,wind_direction_10m,temperature_2m,precipitation"
     url = (f"https://api.open-meteo.com/v1/forecast?latitude={LAT}&longitude={LON}&hourly={vars_}"
            f"&timezone=America%2FMontevideo&forecast_days=4&wind_speed_unit=kmh")
-    with urllib.request.urlopen(url, timeout=30) as r:
-        return json.load(r)["hourly"]
+    import time
+    for intento in range(4):          # Open-Meteo a veces tarda: hasta 4 intentos
+        try:
+            with urllib.request.urlopen(url, timeout=45) as r:
+                return json.load(r)["hourly"]
+        except Exception as e:
+            if intento == 3:
+                raise
+            print(f"Open-Meteo no respondió ({e}); reintento en 30 s")
+            time.sleep(30)
 
 
 def datos_demo(fecha):
