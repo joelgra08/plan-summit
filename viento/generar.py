@@ -20,6 +20,7 @@ import croquis as cq
 LAT, LON = -34.9513, -54.9370      # Summit Punta del Este (pin de Google Maps)
 LIMITE = 45                        # km/h de ráfaga a la altura de la grúa: grúa parada
 PRECAUCION = 38                    # km/h: referencia de obra, trabajar con cuidado
+AJUSTE_RAFAGA = 0.95              # regla de obra: ráfagas del pronóstico -5 %
 SOBRE_LOSA = 6                     # la grúa trabaja ~6 m arriba de la última losa
 BLOQUES = [7, 9, 11, 13, 15, 17]   # bloques de 2 h, de 7 a 19 h
 TZ = timezone(timedelta(hours=-3))  # Montevideo (sin horario de verano)
@@ -87,14 +88,14 @@ def armar_bloques(h, fecha, z):
     filas = []
     for b in BLOQUES:
         ii = [idx[f"{fecha.isoformat()}T{x:02d}:00"] for x in (b, b + 1)]
-        g_grua = [h["wind_gusts_10m"][i] * factor_altura(h["wind_speed_10m"][i], h["wind_speed_80m"][i],
+        g_grua = [h["wind_gusts_10m"][i] * AJUSTE_RAFAGA * factor_altura(h["wind_speed_10m"][i], h["wind_speed_80m"][i],
                                                          h["wind_speed_120m"][i], z) for i in ii]
         dx = sum(math.sin(math.radians(h["wind_direction_10m"][i])) for i in ii)
         dy = sum(math.cos(math.radians(h["wind_direction_10m"][i])) for i in ii)
         filas.append({
             "bloque": f"{b:02d}–{b + 2:02d}",
             "viento": round(max(h["wind_speed_10m"][i] for i in ii)),
-            "rafaga": round(max(h["wind_gusts_10m"][i] for i in ii)),
+            "rafaga": round(max(h["wind_gusts_10m"][i] for i in ii) * AJUSTE_RAFAGA),
             "rafaga_grua": round(max(g_grua)),
             "dir": math.degrees(math.atan2(dx, dy)) % 360,
             "temp": round(sum(h["temperature_2m"][i] for i in ii) / 2),
@@ -309,7 +310,8 @@ def main():
         f"({LAT:.4f}; {LON:.4f}).".replace("{:.4f}".format(LAT), "{:.4f}".format(LAT).replace(".", ","))
         .replace("{:.4f}".format(LON), "{:.4f}".format(LON).replace(".", ",")),
         f"La ráfaga en grúa se estima con el perfil de viento en altura que da el mismo pronóstico, a la altura de la "
-        f"losa del día según el plan de llenado + {SOBRE_LOSA} m. Límites de obra: cuidado desde {PRECAUCION} km/h, "
+        f"losa del día según el plan de llenado + {SOBRE_LOSA} m. Las ráfagas llevan un ajuste de obra de "
+        f"{round((1 - AJUSTE_RAFAGA) * 100)} % menos sobre el pronóstico. Límites de obra: cuidado desde {PRECAUCION} km/h, "
         f"grúa parada desde {LIMITE} km/h.",
         f"Es un pronóstico, no una medición: manda siempre el anemómetro de la grúa. "
         f"Generado automáticamente el {ahora.strftime('%d/%m/%Y %H:%M')}.",
