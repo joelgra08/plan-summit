@@ -51,3 +51,4 @@ jobs:
           git commit -m "viento: ${{ steps.modo.outputs.modo }} $(TZ=America/Montevideo date +'%d/%m %H:%M')"
           git pull --rebase origin main
           git push
+ 
