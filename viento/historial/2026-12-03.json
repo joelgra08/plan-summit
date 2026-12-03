@@ -1,8 +1,9 @@
 {
  "fecha": "2026-12-03",
- "emitido": "2026-12-03T06:55-03:00",
+ "emitido": "2026-12-03T07:01-03:00",
  "losa": 111,
  "altura_grua": 39,
+ "parada_viento_medio": 38,
  "limite": 45,
  "precaucion": 38,
  "bloques": [
@@ -61,5 +62,5 @@
    "lluvia": 0.0
   }
  ],
- "resumen": "Parada 7 a 9 h · Cuidado 9 a 11 h · Parada 11 a 19 h"
+ "resumen": "Cuidado 7 a 19 h"
 }
