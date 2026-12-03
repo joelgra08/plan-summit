@@ -18,8 +18,9 @@ import croquis as cq
 
 # ---------- Configuración de obra ----------
 LAT, LON = -34.9513, -54.9370      # Summit Punta del Este (pin de Google Maps)
-LIMITE = 45                        # km/h de ráfaga a la altura de la grúa: grúa parada
-PRECAUCION = 38                    # km/h: referencia de obra, trabajar con cuidado
+PARADA_VIENTO = 38                 # km/h de viento medio (a 10 m): pasado esto, grúa parada
+LIMITE = 45                        # km/h de ráfaga en grúa: cuidado en rojo
+PRECAUCION = 38                    # km/h de ráfaga en grúa: cuidado en naranja
 AJUSTE_RAFAGA = 0.95              # regla de obra: ráfagas del pronóstico -5 %
 SOBRE_LOSA = 6                     # la grúa trabaja ~6 m arriba de la última losa
 BLOQUES = [7, 9, 11, 13, 15, 17]   # bloques de 2 h, de 7 a 19 h
@@ -112,15 +113,21 @@ def armar_bloques(h, fecha, z):
     return filas
 
 
-def estado(r):
-    if r >= LIMITE: return "PARADA"
+def estado(f):
+    """Grúa parada solo por viento medio; las ráfagas dan cuidado (naranja o rojo)."""
+    if f["viento"] > PARADA_VIENTO: return "PARADA"
+    r = f["rafaga_grua"]
+    if r >= LIMITE: return "CUIDADO+"
     if r >= PRECAUCION: return "CUIDADO"
     return "OK"
 
 
 # ---------- Imagen ----------
 INK = (25, 27, 31); MUTED = (105, 110, 118); LINE = (225, 225, 225); BG = (255, 255, 255)
-COL_EST = {"PARADA": (205, 40, 40), "CUIDADO": (225, 150, 15), "OK": (35, 150, 75)}
+COL_EST = {"PARADA": (205, 40, 40), "CUIDADO+": (205, 40, 40), "CUIDADO": (225, 150, 15), "OK": (35, 150, 75)}
+
+
+def etiqueta(e): return "CUIDADO" if e == "CUIDADO+" else e
 ESCALA = [(0, (255, 255, 255)), (10, (180, 230, 255)), (20, (120, 230, 140)), (30, (240, 240, 60)),
           (38, (255, 170, 40)), (45, (250, 70, 60)), (60, (230, 30, 120)), (75, (170, 40, 200))]
 
@@ -145,7 +152,8 @@ def cardinal(g):
 
 
 def resumen(filas):
-    est = [estado(f["rafaga_grua"]) for f in filas]
+    est_c = [estado(f) for f in filas]
+    est = ["CUIDADO" if e == "CUIDADO+" else e for e in est_c]
     if all(e == "PARADA" for e in est):
         return "PARADA", "GRÚA PARADA TODO EL DÍA"
     if all(e == "OK" for e in est):
@@ -159,7 +167,7 @@ def resumen(filas):
             j += 1
         partes.append(f"{nombres[est[i]]} {BLOQUES[i]} a {BLOQUES[j] + 2} h")
         i = j + 1
-    peor = "PARADA" if "PARADA" in est else "CUIDADO"
+    peor = next(e for e in ("PARADA", "CUIDADO+", "CUIDADO") if e in est_c)
     return peor, " · ".join(partes)
 
 
@@ -215,9 +223,9 @@ def dibujar(filas, fecha, modo, alt, emitido, salida, fuente):
 
     d.text((M + 14, y + 22), "Grúa", font=fnt("Bold", 30), fill=INK)
     for i, f in enumerate(filas):
-        x0 = M + LW + i * CW; e = estado(f["rafaga_grua"])
+        x0 = M + LW + i * CW; e = estado(f)
         d.rounded_rectangle((x0 + 8, y + 14, x0 + CW - 8, y + RH - 14), 25, fill=COL_EST[e])
-        centro(x0, y + 14, CW, RH - 28, e, fnt("Bold", 26 if e == "OK" else (18 if e == "CUIDADO" else 20)), (255, 255, 255))
+        centro(x0, y + 14, CW, RH - 28, etiqueta(e), fnt("Bold", 26 if e == "OK" else (18 if e.startswith("CUIDADO") else 20)), (255, 255, 255))
     y += RH
     d.line((M, y, W - M, y), fill=LINE, width=2)
 
@@ -228,10 +236,11 @@ def dibujar(filas, fecha, modo, alt, emitido, salida, fuente):
     y += 30
     peor, texto = resumen(filas)
     pico = max(filas, key=lambda f: f["rafaga_grua"])
-    titulo_b = texto if peor in ("PARADA", "OK") and "·" not in texto else ("GRÚA CON RESTRICCIONES" if peor == "PARADA" else "CUIDADO")
+    titulo_b = texto if peor in ("PARADA", "OK") and "·" not in texto else ("GRÚA CON RESTRICCIONES" if peor == "PARADA" else "GRÚA CON CUIDADO")
     d.rounded_rectangle((M, y, W - M, y + 130), 20, fill=COL_EST[peor])
     d.text((M + 30, y + 18), titulo_b, font=fnt("Bold", 44), fill="white")
-    sub = (f"Ráfaga máx. en grúa ~{pico['rafaga_grua']} km/h ({pico['bloque']} h) · límite {LIMITE} km/h"
+    vmax = max(f["viento"] for f in filas)
+    sub = (f"Viento medio máx. {vmax} km/h · ráfaga en grúa ~{pico['rafaga_grua']} km/h ({pico['bloque']} h)"
            if "·" not in texto else texto)
     d.text((M + 30, y + 78), sub, font=fnt("Medium", 26), fill="white")
     y += 160
@@ -243,7 +252,7 @@ def dibujar(filas, fecha, modo, alt, emitido, salida, fuente):
         d.rectangle((xs + k * sw, y - 2, xs + (k + 1) * sw - 3, y + 30), fill=c)
         centro(xs + k * sw, y - 2, sw, 32, f"<{v}" if v < 90 else "75+", fnt("Medium", 20), color_texto(c))
     y += 56
-    d.text((M, y), f"Grúa parada con ráfaga de {LIMITE} km/h o más a la altura de la grúa · cuidado desde {PRECAUCION}.",
+    d.text((M, y), f"Parada: viento medio de más de {PARADA_VIENTO} km/h · Ráfaga en grúa: cuidado desde {PRECAUCION} (rojo desde {LIMITE}).",
            font=fnt("Regular", 21), fill=MUTED)
     d.text((M, y + 30), f"Losa N{alt['losa']} a {alt['cota']:+.2f} m + {SOBRE_LOSA} m, según el plan de llenado · {fuente}".replace(".", ",", 1),
            font=fnt("Regular", 21), fill=MUTED)
@@ -259,18 +268,18 @@ def agregar_croquis(tarjeta, filas, nota=None):
               ("Tarde", max(filas[3:], key=lambda x: x["rafaga_grua"]))]
     W = tarjeta.width
     if dif_ang(turnos[0][1]["dir"], turnos[1][1]["dir"]) < 45:
-        p = max((t[1] for t in turnos), key=lambda x: x["rafaga_grua"]); e = estado(p["rafaga_grua"])
+        p = max((t[1] for t in turnos), key=lambda x: x["rafaga_grua"]); e = estado(p)
         im = cq.croquis(p["dir"], COL_EST[e], f"Viento del {cardinal(p['dir'])}",
-                        f"Ráfaga en grúa ~{p['rafaga_grua']} km/h ({p['bloque']} h) · grúa {e.lower()}")
+                        f"Ráfaga en grúa ~{p['rafaga_grua']} km/h ({p['bloque']} h) · grúa {'parada' if e == 'PARADA' else etiqueta(e).lower()}")
         s = W - 80
         cro = Image.new("RGB", (W, s + 40), BG); cro.paste(im.resize((s, s), Image.LANCZOS), (40, 0))
     else:
         s = (W - 80 - 16) // 2
         cro = Image.new("RGB", (W, s + 40), BG)
         for i, (nom, p) in enumerate(turnos):
-            e = estado(p["rafaga_grua"])
+            e = estado(p)
             im = cq.croquis(p["dir"], COL_EST[e], f"{nom} · del {cardinal(p['dir'])}",
-                            f"~{p['rafaga_grua']} km/h ({p['bloque']} h) · {e.lower()}")
+                            f"~{p['rafaga_grua']} km/h ({p['bloque']} h) · {etiqueta(e).lower()}")
             cro.paste(im.resize((s, s), Image.LANCZOS), (40 + i * (s + 16), 0))
     sep = 40
     out = Image.new("RGB", (W, tarjeta.height + sep + cro.height), BG)
@@ -319,15 +328,15 @@ def main():
         .replace("{:.4f}".format(LON), "{:.4f}".format(LON).replace(".", ",")),
         f"La ráfaga en grúa se estima con el perfil de viento en altura que da el mismo pronóstico, a la altura de la "
         f"losa del día según el plan de llenado + {SOBRE_LOSA} m. Las ráfagas llevan un ajuste de obra de "
-        f"{round((1 - AJUSTE_RAFAGA) * 100)} % menos sobre el pronóstico. Límites de obra: cuidado desde {PRECAUCION} km/h, "
-        f"grúa parada desde {LIMITE} km/h.",
+        f"{round((1 - AJUSTE_RAFAGA) * 100)} % menos sobre el pronóstico. Criterio de obra: grúa parada con viento medio de más de "
+        f"{PARADA_VIENTO} km/h; con ráfagas en grúa desde {PRECAUCION} km/h, cuidado (en rojo desde {LIMITE}).",
         f"Es un pronóstico, no una medición: manda siempre el anemómetro de la grúa. "
         f"Generado automáticamente el {ahora.strftime('%d/%m/%Y %H:%M')}.",
     ]
     agregar_croquis(tarjeta, filas, nota).save(AQUI / f"{nombre}.png")
     (AQUI / f"{nombre}.json").write_text(json.dumps(
         {"fecha": fecha.isoformat(), "emitido": ahora.isoformat(timespec="minutes"), "losa": alt["losa"],
-         "altura_grua": alt["altura"], "limite": LIMITE, "precaucion": PRECAUCION, "bloques": filas,
+         "altura_grua": alt["altura"], "parada_viento_medio": PARADA_VIENTO, "limite": LIMITE, "precaucion": PRECAUCION, "bloques": filas,
          "resumen": resumen(filas)[1]}, ensure_ascii=False, indent=1))
     if modo == "hoy":   # historial: una imagen por día de pronóstico (se sobrescribe si se corre dos veces)
         import shutil
