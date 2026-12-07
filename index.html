@@ -217,7 +217,7 @@ details.sup .notes{margin-top:10px}
     <li>Todos los pisos con la planta tipo; los retranqueos se ajustan después. Entre niveles, 2,88 m. Los m³ son los de la app, sin desperdicio; la escalera (1,8 m³) va con la losa S2.</li>
   </ul>
 </details>
-<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.8.2</footer>
+<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.8.3</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -408,13 +408,13 @@ vv(111, ["F07", "T02 asc. inf. izq.", "E09"], [["steel","Losa N111 S3: herrería
 // mié 2/12 (real): lluvia y vientos fuertes todo el día, sin llenados
 nada(111, 111, 112, 111, "Sin llenado", [["nopour","Lluvia y vientos fuertes: sin llenados"]], {});
 // jue 3/12 (decidido en obra): losa N111 S3 + núcleo T01 + G08 + T05 (T05 acompañado) + D09, C09, C09A (quedaron por la lluvia del 1/12)
-s3(111, ["T01 escalera nucleo", "G08", "T05 fachada inf.", "D09", "C09", "C09A"]);
+s3(111, ["T01 escalera nucleo", "G08", "T05 fachada inf.", "D09", "C09", "C09A", "C07"]);
 // vie 4/12 (real): vientos fuertes, sin llenados
 nada(111, 111, 112, 111, "Sin llenado", [["nopour","Vientos fuertes: sin llenados"], ["form","Losa N112 S1: encofrado"], ["form","Losa N112 S2: encofrado parcial y escalera"]], {1:"form",2:"formPart"});
-// lun 7/12: pata, C07, C08 de S2 + E06, E05, C04, D04A y T02 sup. de S3
-vv(111, ["T01 escalera pata", "C07", "C08", "E06", "E05", "C04", "D04A", "T02 asc. sup. der."], [["steel","Losa N112 S1: herrería"], ["form","Losa N112 S2: encofrado (pilares de S2 se terminan hoy)"]], {1:"steel",2:"formPart"});
-// mar 8/12: T04, C06, C05 de S3 (T04 acompañado)
-vv(111, ["T04 fachada der.", "C06", "C05"], [["steel","Losa N112 S1 y S2: herrería"], ["form","Losa N112 S2: terminar el encofrado y la escalera"]], {1:"steel",2:"form"});
+// lun 7/12: pata y C08 de S2 + E06, E05, C04, D04A, T02 sup. y C06 de S3 (C07 se llenó el 3/12)
+vv(111, ["T01 escalera pata", "C08", "E06", "E05", "C04", "D04A", "T02 asc. sup. der.", "C06"], [["steel","Losa N112 S1: herrería"], ["form","Losa N112 S2: encofrado (pilares de S2 se terminan hoy)"]], {1:"steel",2:"formPart"});
+// mar 8/12: T04 y C05 de S3 (T04 acompañado)
+vv(111, ["T04 fachada der.", "C05"], [["steel","Losa N112 S1 y S2: herrería"], ["form","Losa N112 S2: terminar el encofrado y la escalera"]], {1:"steel",2:"form"});
 // mié 9/12 (decidido en obra): losa N112 S1 + S2
 s12(112, []);
 vv(112, G1, [UPS3, ["form","Losa N112 S3: encofrado"]], {}, {1:"done",2:"done",3:"form"});
