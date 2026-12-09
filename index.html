@@ -217,7 +217,7 @@ details.sup .notes{margin-top:10px}
     <li>Todos los pisos con la planta tipo; los retranqueos se ajustan después. Entre niveles, 2,88 m. Los m³ son los de la app, sin desperdicio; la escalera (1,8 m³) va con la losa S2.</li>
   </ul>
 </details>
-<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.8.5</footer>
+<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.8.6</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -415,25 +415,28 @@ nada(111, 111, 112, 111, "Sin llenado", [["nopour","Vientos fuertes: sin llenado
 vv(111, ["T01 escalera pata", "C08", "E06", "T02 asc. sup. der.", "C06"], [["steel","Losa N112 S1: herrería"], ["form","Losa N112 S2: encofrado (pilares de S2 se terminan hoy)"]], {1:"steel",2:"formPart"});
 // mar 8/12 (decidido en obra): sin hormigón en torre, se terminan las losas de S1 y S2
 nada(112, 111, 112, 111, "Losa N112", [["nopour","Sin hormigón en torre"], ["steel","Losa N112 S1: terminar al 100%"], ["steel","Losa N112 S2 y escalera: terminar al 100%"]], {1:"steel",2:"steel"});
-// mié 9/12: losa N112 S1 + S2 + pilares de S3 de N111 (T04, C05, E05, D04A, C04)
+// mié 9/12 (real): vientos, no se terminó S2 ni se llenaron pilares
+nada(112, 111, 112, 111, "Losa N112", [["nopour","Vientos: sin llenados"], ["steel","Losa N112 S2: no se pudo terminar"]], {1:"steel",2:"steel"});
+// jue 10/12: pronóstico de ráfagas de hasta 116 km/h (parada de grúa de 9 a 19 h)
+nada(112, 111, 112, 111, "Losa N112", [["nopour","Ráfagas de hasta 116 km/h: sin llenados"], ["steel","Losa N112 S2: terminar si el viento deja"]], {1:"steel",2:"steel"});
+// vie 11/12: losa N112 S1 + S2 + pilares de S3 de N111 (T04, C05, E05, D04A, C04)
 s12(112, ["T04 fachada der.", "C05", "E05", "D04A", "C04"]);
 vv(112, G1, [UPS3, ["form","Losa N112 S3: encofrado"]], {}, {1:"done",2:"done",3:"form"});
-// vie 11/12 (decidido en obra): losa N112 S3 + núcleo y pilares de S2
 s3(112, SNUC);
-vv(112, [...SPATA, "T05 fachada inf."], [["form","Losa N113 S1: encofrado"]], {1:"form"});
-vv(112, S3G, [["steel","Losa N113 S1: herrería"], ["form","Losa N113 S2: encofrado y escalera"]], {1:"steel",2:"form"});
-// mié 16/12: losa N113 S1 + S2 + T04; vie 18/12: S3 + T05, último llenado del año
-s12(113, VG.h0);
-// jue 17/12: sin hormigón (no se llenan pilares sobre N113 antes de la licencia: la losa queda pelada)
-nada(113, 113, 114, 113, "Losa N113", [["nopour","Sin llenado: no se llenan pilares sobre N113 antes de la licencia"], ["form","Losa N113 S3: encofrado"], ["steel","Losa N113 S3: herrería"]], {});
-DAYS[DAYS.length - 1].base = {1:"done",2:"done",3:"form"};
-s3(113, [], [["pour","Último llenado del año: la losa N113 queda pelada para la licencia"]]);
-nada(113, 113, 114, 113, "Antes de la licencia", [["nopour","Sin hormigón: desencofrado y orden antes de la licencia"]]);
-nada(113, 113, 114, 113, "Limpieza antes de la licencia", [["nopour","Sin hormigón: tareas de limpieza antes de la licencia de la construcción"]]);
-// Vuelta de la licencia: todos los verticales de N113 (la losa quedó pelada) y la losa N114 S1 el viernes 15/1
-vv(113, G1, [["form","Arranque después de la licencia"]], {});
-vv(113, SNUC, [["form","Losa N114 S1: encofrado"]], {1:"form"});
-vv(113, [...SPATA, "T05 fachada inf."], [["form","Losa N114 S1: terminar el encofrado"]], {1:"form"});
+vv(112, [...SPATA, "T05 fachada inf."], [], {});
+vv(112, S3G, [], {});
+// vie 18/12: T04 de N112 solo, último llenado del año. Todos los pilares sobre N112 quedan hechos; N113 se arma a la vuelta
+vv(112, ["T04 fachada der."], [["pour","Último llenado del año"], ["nopour","La losa N113 se arma a la vuelta de la licencia"]], {});
+nada(112, 112, 113, 112, "Antes de la licencia", [["nopour","Sin hormigón: desencofrado y orden antes de la licencia"]]);
+nada(112, 112, 113, 112, "Limpieza antes de la licencia", [["nopour","Sin hormigón: tareas de limpieza antes de la licencia de la construcción"]]);
+// Vuelta de la licencia: se arma la losa N113 entera
+nada(113, 112, 113, 112, "Losa N113", [["nopour","Sin hormigón: arranque después de la licencia"], ["form","Losa N113 S1: encofrado"], ["form","Losa N113 S2: encofrado y escalera"]], {1:"form",2:"formPart"});
+nada(113, 112, 113, 112, "Losa N113", [["nopour","Sin hormigón"], ["form","Losa N113 S1: terminar el encofrado"], ["form","Losa N113 S2: encofrado y escalera"]], {1:"form",2:"form"});
+nada(113, 112, 113, 112, "Losa N113", [["nopour","Sin hormigón"], ["steel","Losa N113 S1: herrería (7 h)"], ["steel","Losa N113 S2: herrería y escalera"]], {1:"steel",2:"steel"});
+s12(113, []);
+vv(113, G1, [UPS3, ["form","Losa N113 S3: encofrado"]], {}, {1:"done",2:"done",3:"form"});
+s3(113, SNUC);
+vv(113, [...SPATA, "T05 fachada inf."], [["form","Losa N114 S1: encofrado"]], {1:"form"});
 vv(113, S3G, [["steel","Losa N114 S1: herrería (7 h)"], ["form","Losa N114 S2: encofrado y escalera"]], {1:"steel",2:"form"});
 // N114 a N126: ciclo normal de 7 días
 for (let L = 114; L <= LAST; L++) {
