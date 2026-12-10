@@ -269,7 +269,7 @@ tr.today td{background:var(--hl)}
     <li>Todos los pisos con la planta tipo; los retranqueos se ajustan después. Entre niveles, 2,88 m. Los m³ son los de la app, sin desperdicio; la escalera (1,8 m³) va con la losa S2.</li>
   </ul>
 </details>
-<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.9.7</footer>
+<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.9.8</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -417,7 +417,7 @@ push({ fl:110, k:1, upN:111, baseN:110, vfl:110, base:{1:"done",2:"pour",3:"form
 push({ fl:110, k:2, upN:111, baseN:110, vfl:110, base:{1:"done",2:"done",3:"form"}, vert:vday(110, v20), slab:{1:"formPart"}, lvl:vB(110), o45:m3of(v20), o35:0, what:lst(v20),
   tasks:[["form","Losa N110 S3: terminar el encofrado"], ["form","Losa N111 S1: arranca la tapada parcial"], REC, pv(v20, " (decidido en obra)")] }); }
 // acordado el 19/11: el núcleo pasa al lunes; E06 y E05 juntos (molde chico extra); losa N111 S1 un día antes (jue 26/11)
-{ const p = ["T01 escalera nucleo"], q = ["E06", ...VG.h6.filter(c => c !== "E05" && c !== "D04A")],   // E05 pasa al vie 27/11 con T04
+{ const p = ["T01 escalera nucleo"], q = ["T01 escalera pata", "E06", ...VG.h6.filter(c => c !== "E05" && c !== "D04A")],   // E05 pasa al vie 27/11 con T04; la pata se llenó el 25/11 (confirmado en obra)
   nu = ["C09", "C09A", "C07", "C08"];   // lun 23/11: C07 y C08 se adelantan; el núcleo va con la losa S3 y la pata el miércoles   // C09 y C09A no llegaron el viernes 20/11
 push({ fl:110, k:3, upN:111, baseN:110, vfl:110, base:{1:"done",2:"done",3:"steel"}, vert:vday(110, nu), slab:{1:"form"}, lvl:vB(110), o45:m3of(nu), o35:0, what:lst(nu),
   tasks:[["steel","Losa N110 S3: herrería (7 h)"], ["form","Losa N111 S1: arranca el encofrado (los pilares de S1 ya están)"], pv(nu, " sobre la losa S2")] });
@@ -450,11 +450,11 @@ function vv(L, v, tasks, slab, base) {        // día de verticales sobre L
 }
 // vie 27/11 (real): losa N111 S1 y S2 juntas; E05 y T04 no llegaron
 s12(111, [], [["nopour","E05 y T04 no llegaron: pasan al lunes"]]);
-// lun 30/11 (real): G07, F09, G09, H09 y T01 asc. de N111 + T04, D04A, E05 y pata de N110
-{ const r = ["G07", "F09", "G09", "H09", "T01 asc. sup. izq."], x = ["T04 fachada der.", "D04A", "E05", "T01 escalera pata"];
-  vv(111, r, [["form","Losa N111 S3: encofrado"], ["pour","17 h: T04, D04A, E05 y pata de la escalera de N110 (grúa)"]], {}, {1:"done",2:"done",3:"form"});
+// lun 30/11 (real): G07, F09, G09, H09 y T01 asc. de N111 + T04, D04A y E05 de N110 (la pata fue el 25/11)
+{ const r = ["G07", "F09", "G09", "H09", "T01 asc. sup. izq."], x = ["T04 fachada der.", "D04A", "E05"];
+  vv(111, r, [["form","Losa N111 S3: encofrado"], ["pour","17 h: T04, D04A y E05 de N110 (grúa)"]], {}, {1:"done",2:"done",3:"form"});
   const d = DAYS[DAYS.length - 1]; d.xv = x.map(c => ({ c, n:110 }));
-  d.o45 = Math.round((d.o45 + m3of(x)) * 10) / 10; d.what = "T04, D04A, E05 y pata (N110) + " + d.what; }
+  d.o45 = Math.round((d.o45 + m3of(x)) * 10) / 10; d.what = "T04, D04A y E05 (N110) + " + d.what; }
 // mar 1/12 (real): F07, T02 inf y E09; D09, C09 y C09A no se llenaron por lluvia; la losa N111 S3 pasa al miércoles con el núcleo
 vv(111, ["F07", "T02 asc. inf. izq.", "E09"], [["steel","Losa N111 S3: herrería"], ["nopour","Losa N111 S3 y núcleo T01 pasan a mañana"], ["nopour","Lluvia: D09, C09 y C09A no se llenaron"]], {}, {1:"done",2:"done",3:"steel"});
 // mié 2/12 (real): lluvia y vientos fuertes todo el día, sin llenados
