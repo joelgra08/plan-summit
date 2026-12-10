@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="PlanLlenado">
 <meta name="theme-color" content="#33383b">
 <title>Plan de llenado Summit</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
 /* Hoja de obra: visor 3D con un botón por fecha, después un pliego por día */
 :root{
@@ -118,6 +118,46 @@ details.sup .notes{margin-top:10px}
 @media (max-width:860px){.daycard{grid-template-columns:1fr}.daycard .v3d{border-right:none;border-bottom:1px solid var(--line)}}
 @media (max-width:520px){.topbar .tema-txt,.topbar .tt2{display:none}.topbar .tt{white-space:nowrap}.daycard .dnum{font-size:28px}}
 @media (max-width:860px){.daycard .dbody{order:-1;border-bottom:1px solid var(--line)}.daycard .v3d{border-bottom:none}}
+
+/* ===== Estética de la app de Control de Hormigón (v1.9) ===== */
+:root{--bg:#f3f6f4;--fg:#1c2620;--muted:#667b70;--line:#dde5e0;--panel:#ffffff;--primary:#2f6b49;--primary-dark:#1f4f35;--tint:#d6ebdd;--tint2:#eef2ef;--hl:#e6f2ea;
+  --display:"Inter","Segoe UI",system-ui,sans-serif;--body:"Inter","Segoe UI",system-ui,sans-serif;--mono:"Inter","Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#111715;--fg:#e3ece7;--muted:#94a89d;--line:#2d3b35;--panel:#1a2320;--primary:#3f9163;--primary-dark:#2f7a50;--tint:#1f3a2c;--tint2:#1d2723;--hl:#1f3a2c}}
+:root[data-theme="dark"]{--bg:#111715;--fg:#e3ece7;--muted:#94a89d;--line:#2d3b35;--panel:#1a2320;--primary:#3f9163;--primary-dark:#2f7a50;--tint:#1f3a2c;--tint2:#1d2723;--hl:#1f3a2c}
+body{font-size:14.5px;letter-spacing:-.003em;-webkit-font-smoothing:antialiased}
+h1,h2,.dnum,.fact b{font-weight:700;letter-spacing:-.02em}
+.eye,thead th,.dtag,.chip,.today-tag,.legend{font-family:var(--body)}
+.eye,thead th,.dtag{font-size:11px;font-weight:600;letter-spacing:.07em}
+.chip{font-weight:600;font-size:10.5px;border-radius:5px;padding:2px 7px}
+.today-tag{font-weight:600;font-size:11px;border-radius:999px;padding:2px 9px}
+.topbar{background:var(--panel);color:var(--fg);border-bottom:1px solid var(--line);box-shadow:inset 0 -2px 0 var(--primary);min-height:60px;position:sticky;top:0;z-index:30}
+.topbar img{width:38px;height:38px;padding:6px;border-radius:10px;background:var(--primary);object-fit:contain}
+.topbar .tt{font-size:15.5px;font-weight:650;letter-spacing:-.01em}
+.topbar a.go{color:var(--fg);border:1px solid var(--line);background:var(--panel);border-radius:9px;font-weight:500}
+.topbar a.go:hover{background:var(--tint2)}
+.topbar button.tema-switch{color:var(--muted)}
+.topbar button.tema-switch:hover{color:var(--fg)}
+.tema-pista{background:var(--line)}
+.topbar button.tema-switch[aria-checked="true"] .tema-pista{background:var(--primary)}
+.topbar button.tema-switch:focus-visible,.topbar a.go:focus-visible{outline:2px solid var(--primary)}
+.fact,.viewer,.day,.daycard{background:var(--panel);border-color:var(--line);border-radius:14px}
+.fact{padding:12px 16px}
+.daycard{box-shadow:0 1px 2px rgba(20,45,32,.04)}
+.daynav button{border-radius:10px;font-weight:600;background:var(--panel)}
+.daynav button:hover:not(:disabled){background:var(--tint2)}
+.daynav button#btnHoy{background:var(--primary);border-color:var(--primary);color:#fff}
+.daynav button#btnHoy:hover{background:var(--primary-dark)}
+.daynav button:focus-visible,.pick input:focus-visible,.objbar button:focus-visible,.vbar button:focus-visible{outline:2px solid var(--primary)}
+.pick input{border-radius:9px}
+.objbar button{background:var(--primary);border-color:var(--primary);color:#fff;border-radius:9px}
+.objbar button:hover:not(:disabled){background:var(--primary-dark)}
+.objbar button.alt{background:var(--panel);color:var(--fg);border-color:var(--line)}
+.objbar button.alt:hover:not(:disabled){background:var(--tint2)}
+.vbar button,.daycard .vreset{border-radius:9px}
+.vbar button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
+thead th{background:var(--tint2)}
+tr.today td{background:var(--hl)}
+.day.today{border-color:var(--primary)}
 </style>
 <style>body{margin:0}</style>
 </head>
@@ -217,7 +257,7 @@ details.sup .notes{margin-top:10px}
     <li>Todos los pisos con la planta tipo; los retranqueos se ajustan después. Entre niveles, 2,88 m. Los m³ son los de la app, sin desperdicio; la escalera (1,8 m³) va con la losa S2.</li>
   </ul>
 </details>
-<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.8.8</footer>
+<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.9.0</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -529,7 +569,7 @@ function build(){
   DATA.sl.forEach((s,i) => {
     const xs = s.p.map(p=>p[1]*S), zs = s.p.map(p=>-p[0]*S);
     const c = document.createElement("canvas"); c.width = 256; c.height = 96;
-    const x = c.getContext("2d"); x.font = "800 54px Archivo, sans-serif"; x.fillStyle = "#1e2622"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("S"+(i+1), 128, 50);
+    const x = c.getContext("2d"); x.font = "700 54px Inter, sans-serif"; x.fillStyle = "#1c2620"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("S"+(i+1), 128, 50);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), depthTest:false, transparent:true}));
     sp.scale.set(4, 1.5, 1);
     sp.position.set((Math.min(...xs)+Math.max(...xs))/2, H + E + 4.2, (Math.min(...zs)+Math.max(...zs))/2 + (i===0? -2 : i===1 ? 2 : 0));
@@ -732,7 +772,7 @@ async function objImagen(day, titulo){
   }
   // medir alto
   const meas = document.createElement("canvas").getContext("2d");
-  meas.font = "500 34px 'IBM Plex Sans', system-ui, sans-serif";
+  meas.font = "500 34px Inter, system-ui, sans-serif";
   const chipW = 210, textW = W - 2*P - chipW - 20;
   const items = day.tasks.map(([k, txt]) => ({k, lines: objWrap(meas, txt, textW)}));
   const tasksH = items.reduce((a, it) => a + it.lines.length * 46 + 22, 0);
@@ -741,30 +781,30 @@ async function objImagen(day, titulo){
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d");
   const col = { pour:"#e0522b", form:"#c99a5b", steel:"#4f6fae", done:"#8f9791", rec:"#6f7872", vert:"#5f7d6c", nopour:"#7a1820", bomba:"#6b5b95" };
-  x.fillStyle = "#f4f5f1"; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#f3f6f4"; x.fillRect(0, 0, W, H);
   x.fillStyle = "#142d20"; x.fillRect(0, 0, W, 120);
-  x.fillStyle = "#fff"; x.font = "600 40px 'IBM Plex Sans', system-ui, sans-serif"; x.textBaseline = "middle";
+  x.fillStyle = "#fff"; x.font = "600 40px Inter, system-ui, sans-serif"; x.textBaseline = "middle";
   x.fillText("Plan de llenado Summit", P, 60);
   let y = 120 + 70;
   x.textBaseline = "alphabetic";
-  x.fillStyle = "#646e68"; x.font = "500 30px 'IBM Plex Mono', ui-monospace, monospace"; x.fillText(titulo.toUpperCase(), P, y);
-  y += 78; x.fillStyle = "#1e2622"; x.font = "800 72px Archivo, system-ui, sans-serif"; x.fillText(fdate(day.d) + "/" + day.d.slice(2,4), P, y);
+  x.fillStyle = "#667b70"; x.font = "500 30px Inter, system-ui, sans-serif"; x.fillText(titulo.toUpperCase(), P, y);
+  y += 78; x.fillStyle = "#1c2620"; x.font = "800 72px Inter, system-ui, sans-serif"; x.fillText(fdate(day.d) + "/" + day.d.slice(2,4), P, y);
   y += 42;
   if (shot) { x.drawImage(shot, 0, y, 1080, 700); y += 700; }
-  y += 30; x.fillStyle = "#1e2622"; x.font = "700 38px Archivo, system-ui, sans-serif"; x.fillText(day.lvl, P, y); y += 40;
-  x.font = "500 34px 'IBM Plex Sans', system-ui, sans-serif";
+  y += 30; x.fillStyle = "#1c2620"; x.font = "700 38px Inter, system-ui, sans-serif"; x.fillText(day.lvl, P, y); y += 40;
+  x.font = "500 34px Inter, system-ui, sans-serif";
   for (const it of items) {
     y += 22; x.fillStyle = col[it.k]; x.beginPath(); x.roundRect ? x.roundRect(P, y - 4, chipW, 46, 8) : x.rect(P, y - 4, chipW, 46); x.fill();
-    x.fillStyle = "#fff"; x.font = "600 24px 'IBM Plex Mono', ui-monospace, monospace"; x.textAlign = "center"; x.fillText(TASK_L[it.k].toUpperCase(), P + chipW/2, y + 28); x.textAlign = "left";
-    x.fillStyle = "#1e2622"; x.font = "500 34px 'IBM Plex Sans', system-ui, sans-serif";
+    x.fillStyle = "#fff"; x.font = "600 24px Inter, system-ui, sans-serif"; x.textAlign = "center"; x.fillText(TASK_L[it.k].toUpperCase(), P + chipW/2, y + 28); x.textAlign = "left";
+    x.fillStyle = "#1c2620"; x.font = "500 34px Inter, system-ui, sans-serif";
     it.lines.forEach((ln, i) => x.fillText(ln, P + chipW + 20, y + 30 + i * 46)); y += it.lines.length * 46;
   }
   y += 40; x.strokeStyle = "#cfd4ce"; x.setLineDash([10, 8]); x.lineWidth = 2; x.beginPath(); x.moveTo(P, y); x.lineTo(W - P, y); x.stroke(); x.setLineDash([]);
-  y += 56; x.fillStyle = "#646e68"; x.font = "500 28px 'IBM Plex Mono', ui-monospace, monospace"; x.fillText("PEDIDO CIELO AZUL", P, y);
-  x.fillStyle = "#1e2622"; x.font = "600 36px 'IBM Plex Sans', system-ui, sans-serif";
-  if (!ords.length) { y += 50; x.fillStyle = "#646e68"; x.fillText("Sin pedido de hormigón", P, y); }
+  y += 56; x.fillStyle = "#667b70"; x.font = "500 28px Inter, system-ui, sans-serif"; x.fillText("PEDIDO CIELO AZUL", P, y);
+  x.fillStyle = "#1c2620"; x.font = "600 36px Inter, system-ui, sans-serif";
+  if (!ords.length) { y += 50; x.fillStyle = "#667b70"; x.fillText("Sin pedido de hormigón", P, y); }
   ords.forEach(o => { y += 50; x.fillText(o, P, y); });
-  x.fillStyle = "#8a938d"; x.font = "500 26px 'IBM Plex Sans', system-ui, sans-serif"; x.fillText("joelgra08.github.io/plan-summit", P, H - 40);
+  x.fillStyle = "#8a938d"; x.font = "500 26px Inter, system-ui, sans-serif"; x.fillText("joelgra08.github.io/plan-summit", P, H - 40);
   return await new Promise(r => c.toBlob(r, "image/png"));
 }
 async function objDescargar(offset){
@@ -814,7 +854,7 @@ async function repImagen(refIso){
   try { await document.fonts.ready; } catch (e) {}
   const R = repDatos(refIso), W = 1080, P = 56, TW = W - 2*P - 230;
   const meas = document.createElement("canvas").getContext("2d");
-  const F = { t:"500 30px 'IBM Plex Sans', system-ui, sans-serif", b:"700 30px 'IBM Plex Sans', system-ui, sans-serif" };
+  const F = { t:"500 30px Inter, system-ui, sans-serif", b:"700 30px Inter, system-ui, sans-serif" };
   const fila = x => {
     const m3 = (x.o45 || 0) + (x.o35 || 0);
     const txt = x.what ? `${x.what}` : ((x.tasks.find(t => t[0] === "nopour") || [,"Sin llenado"])[1]);
@@ -826,37 +866,37 @@ async function repImagen(refIso){
   const hRows = rows => rows.reduce((s, r) => s + r.lines.length * 40 + 18, 0);
   const H = 120 + 200 + 70 + hRows(S) + 50 + 70 + hRows(N) + 50 + 70 + 60 + R.losas.length * 52 + 70 + 110;
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d");
-  x.fillStyle = "#f4f5f1"; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#f3f6f4"; x.fillRect(0, 0, W, H);
   x.fillStyle = "#142d20"; x.fillRect(0, 0, W, 120);
-  x.fillStyle = "#fff"; x.font = "600 40px 'IBM Plex Sans', system-ui, sans-serif"; x.textBaseline = "middle"; x.fillText("Plan de llenado Summit", P, 60);
+  x.fillStyle = "#fff"; x.font = "600 40px Inter, system-ui, sans-serif"; x.textBaseline = "middle"; x.fillText("Plan de llenado Summit", P, 60);
   x.textBaseline = "alphabetic";
-  let y = 190; x.fillStyle = "#646e68"; x.font = "500 30px 'IBM Plex Mono', ui-monospace, monospace"; x.fillText("REPORTE PARA PROYECTO EJECUTIVO", P, y);
-  y += 72; x.fillStyle = "#1e2622"; x.font = "800 56px Archivo, system-ui, sans-serif"; x.fillText(`Semana ${fdate(R.a).slice(4)} al ${fdate(R.b).slice(4)}`, P, y);
+  let y = 190; x.fillStyle = "#667b70"; x.font = "500 30px Inter, system-ui, sans-serif"; x.fillText("REPORTE PARA PROYECTO EJECUTIVO", P, y);
+  y += 72; x.fillStyle = "#1c2620"; x.font = "800 56px Inter, system-ui, sans-serif"; x.fillText(`Semana ${fdate(R.a).slice(4)} al ${fdate(R.b).slice(4)}`, P, y);
   const bloque = (titulo, rows, estado) => {
-    y += 70; x.fillStyle = "#646e68"; x.font = "500 28px 'IBM Plex Mono', ui-monospace, monospace"; x.fillText(titulo, P, y);
+    y += 70; x.fillStyle = "#667b70"; x.font = "500 28px Inter, system-ui, sans-serif"; x.fillText(titulo, P, y);
     x.strokeStyle = "#cfd4ce"; x.lineWidth = 2; x.beginPath(); x.moveTo(P, y + 16); x.lineTo(W - P, y + 16); x.stroke(); y += 16;
-    if (!rows.length) { y += 50; x.fillStyle = "#646e68"; x.font = F.t; x.fillText("Sin días en el plan", P, y); return; }
+    if (!rows.length) { y += 50; x.fillStyle = "#667b70"; x.font = F.t; x.fillText("Sin días en el plan", P, y); return; }
     for (const r of rows) {
       y += 18 + 30;
       const st = estado ? (r.d < TODAY ? "hecho" : r.d === TODAY ? "hoy" : "previsto") : "";
-      x.fillStyle = r.losa ? "#e0522b" : "#1e2622"; x.font = "600 30px 'IBM Plex Mono', ui-monospace, monospace"; x.fillText(fdate(r.d), P, y);
-      if (st) { x.fillStyle = st === "hecho" ? "#3a7d55" : st === "hoy" ? "#e0522b" : "#8a938d"; x.font = "500 22px 'IBM Plex Mono', ui-monospace, monospace"; x.fillText(st.toUpperCase(), P, y + 30); }
+      x.fillStyle = r.losa ? "#e0522b" : "#1e2622"; x.font = "600 30px Inter, system-ui, sans-serif"; x.fillText(fdate(r.d), P, y);
+      if (st) { x.fillStyle = st === "hecho" ? "#3a7d55" : st === "hoy" ? "#e0522b" : "#8a938d"; x.font = "500 22px Inter, system-ui, sans-serif"; x.fillText(st.toUpperCase(), P, y + 30); }
       x.fillStyle = r.d < TODAY || !r.m3 ? "#4a534e" : "#1e2622"; x.font = r.losa ? F.b : F.t;
       r.lines.forEach((ln, i) => x.fillText(ln, P + 230, y + i * 40)); y += (r.lines.length - 1) * 40;
     }
   };
   bloque("ESTA SEMANA", S, true);
   y += 30; bloque(`PRÓXIMOS 15 DÍAS · HASTA EL ${fdate(R.c).slice(4)}`, N, false);
-  y += 100; x.fillStyle = "#646e68"; x.font = "500 28px 'IBM Plex Mono', ui-monospace, monospace"; x.fillText("PRÓXIMAS LOSAS", P, y);
-  y += 50; x.font = "600 26px 'IBM Plex Mono', ui-monospace, monospace"; x.fillStyle = "#646e68";
+  y += 100; x.fillStyle = "#667b70"; x.font = "500 28px Inter, system-ui, sans-serif"; x.fillText("PRÓXIMAS LOSAS", P, y);
+  y += 50; x.font = "600 26px Inter, system-ui, sans-serif"; x.fillStyle = "#667b70";
   const cx = [P, P + 220, P + 470, P + 720]; ["Losa","S1","S2","S3"].forEach((h, i) => x.fillText(h, cx[i], y));
   for (const L of R.losas) {
-    y += 52; x.fillStyle = "#1e2622"; x.font = "700 32px 'IBM Plex Sans', system-ui, sans-serif"; x.fillText(`N${L.n}`, cx[0], y);
-    x.font = "500 30px 'IBM Plex Sans', system-ui, sans-serif";
+    y += 52; x.fillStyle = "#1c2620"; x.font = "700 32px Inter, system-ui, sans-serif"; x.fillText(`N${L.n}`, cx[0], y);
+    x.font = "500 30px Inter, system-ui, sans-serif";
     L.s.forEach((s, i) => { x.fillStyle = s && s < TODAY ? "#3a7d55" : "#1e2622"; x.fillText(s ? fdate(s) + (s < TODAY ? " ✓" : "") : "—", cx[i+1], y); });
   }
   const H2 = Math.min(H, y + 120);
-  x.fillStyle = "#8a938d"; x.font = "500 26px 'IBM Plex Sans', system-ui, sans-serif"; x.fillText("joelgra08.github.io/plan-summit · m³ teóricos", P, H2 - 40);
+  x.fillStyle = "#8a938d"; x.font = "500 26px Inter, system-ui, sans-serif"; x.fillText("joelgra08.github.io/plan-summit · m³ teóricos", P, H2 - 40);
   const out = document.createElement("canvas"); out.width = W; out.height = H2; out.getContext("2d").drawImage(cv, 0, 0);
   return { blob: await new Promise(r => out.toBlob(r, "image/png")), R };
 }
