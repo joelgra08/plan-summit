@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       modo:
-        description: "hoy o manana"
+        description: "hoy, manana o una fecha AAAA-MM-DD (genera viento/dia.png)"
         default: "hoy"
 
 permissions:

@@ -8,7 +8,7 @@ Uso:
   python viento/generar.py manana
   python viento/generar.py hoy --demo     (datos de ejemplo, sin internet)
 """
-import json, math, subprocess, sys, urllib.request
+import json, math, re, subprocess, sys, urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
@@ -33,6 +33,8 @@ DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Doming
 
 # ---------- Datos ----------
 def fecha_objetivo(modo, ahora):
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", modo):   # fecha puntual, ej. 2026-12-13
+        return datetime.strptime(modo, "%Y-%m-%d").date()
     d = ahora.date()
     if modo == "manana":
         d += timedelta(days=1)
@@ -52,7 +54,7 @@ def altura_grua(fecha):
 def pedir_open_meteo():
     vars_ = "wind_speed_10m,wind_speed_80m,wind_speed_120m,wind_gusts_10m,wind_direction_10m,temperature_2m,precipitation"
     url = (f"https://api.open-meteo.com/v1/forecast?latitude={LAT}&longitude={LON}&hourly={vars_}"
-           f"&timezone=America%2FMontevideo&forecast_days=4&wind_speed_unit=kmh")
+           f"&timezone=America%2FMontevideo&forecast_days=10&wind_speed_unit=kmh")
     import time
     for intento in range(4):          # Open-Meteo a veces tarda: hasta 4 intentos
         try:
@@ -180,7 +182,9 @@ def dibujar(filas, fecha, modo, alt, emitido, salida, fuente):
         tw = d.textlength(s, font=f); bb = f.getbbox(s)
         d.text((x0 + (w - tw) / 2, y0 + (h - (bb[3] + bb[1])) / 2), s, font=f, fill=fill)
 
-    titulo = "Pronóstico del día" if modo == "hoy" else "Pronóstico para mañana"
+    if modo == "hoy": titulo = "Pronóstico del día"
+    elif modo == "manana": titulo = "Pronóstico para mañana"
+    else: titulo = f"Pronóstico para el {DIAS[fecha.weekday()].lower()} {fecha.day}/{fecha.month}"
     d.text((M, 36), "OBRA SUMMIT · Punta del Este", font=fnt("SemiBold", 28), fill=MUTED)
     d.text((M, 72), f"Viento · {DIAS[fecha.weekday()]} {fecha.day}/{fecha.month}", font=fnt("Bold", 56), fill=INK)
     d.text((M, 142), f"{titulo} · emitido {emitido}", font=fnt("Regular", 28), fill=MUTED)
@@ -316,7 +320,7 @@ def main():
     alt = altura_grua(fecha)
     h = datos_demo(fecha) if demo else pedir_open_meteo()
     filas = armar_bloques(h, fecha, alt["altura"])
-    nombre = "hoy" if modo == "hoy" else "manana"
+    nombre = modo if modo in ("hoy", "manana") else "dia"   # fecha puntual -> viento/dia.png
     fuente = "Datos de ejemplo (Windguru 2/12)" if demo else "Open-Meteo"
     cq.cargar_sectores(alt["sectores"])
     tarjeta = dibujar(filas, fecha, modo, alt, ahora.strftime("%d/%m %H:%M"), None, fuente)
