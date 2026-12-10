@@ -6,35 +6,49 @@
 <link rel="icon" type="image/png" href="../favicon-decc.png">
 <meta name="theme-color" content="#33383b">
 <title>Viento · Summit</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
-<style>
-:root{--bg:#f1f2ef;--fg:#1e2622;--muted:#646e68;--line:#d4d8d2;--panel:#fbfbf8;--pour:#e0522b;
-  --display:"Archivo",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
-@media (prefers-color-scheme: dark){:root{--bg:#141916;--fg:#e3e7e2;--muted:#9ba59e;--line:#2d3530;--panel:#1c221e;--pour:#f06a42;color-scheme:dark}}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>:root{--bg:#f3f6f4;--fg:#1c2620;--muted:#667b70;--line:#dde5e0;--panel:#ffffff;--primary:#2f6b49;--primary-dark:#1f4f35;--tint2:#eef2ef;--pour:#e0522b;
+  --body:"Inter","Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#111715;--fg:#e3ece7;--muted:#94a89d;--line:#2d3b35;--panel:#1a2320;--primary:#3f9163;--primary-dark:#2f7a50;--tint2:#1d2723;--pour:#f06a42;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111715;--fg:#e3ece7;--muted:#94a89d;--line:#2d3b35;--panel:#1a2320;--primary:#3f9163;--primary-dark:#2f7a50;--tint2:#1d2723;--pour:#f06a42;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5}
-.top{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#33383b;color:#fff}
-.top a{color:#fff;text-decoration:none;font-weight:600;border:1px solid #ffffff55;border-radius:6px;padding:4px 10px}
-.top .tt{font-family:var(--display);font-weight:800;font-size:18px;margin:0;flex:1}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.top{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px max(16px,env(safe-area-inset-left,0px));background:var(--panel);color:var(--fg);border-bottom:1px solid var(--line);box-shadow:inset 0 -2px 0 var(--primary);position:sticky;top:0;z-index:5}
+.top .logo{display:flex}.top .logo img{height:40px;width:auto;max-width:56px;display:block}
+.top .tt{font-weight:650;font-size:15.5px;letter-spacing:-.01em;margin:0;flex:1;white-space:nowrap}
+.top a.go{color:var(--fg);text-decoration:none;font-weight:500;font-size:13px;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:6px 12px;white-space:nowrap}
+.top a.go:hover{background:var(--tint2)}
+.tema-switch{display:inline-flex;align-items:center;gap:8px;background:transparent;border:none;color:var(--muted);font:500 13px var(--body);padding:4px 6px;cursor:pointer;white-space:nowrap}
+.tema-switch:hover{color:var(--fg)}
+.tema-pista{position:relative;width:36px;height:20px;border-radius:999px;background:var(--line);transition:background .2s;flex:none}
+.tema-perilla{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
+.tema-switch[aria-checked="true"] .tema-pista{background:var(--primary)}
+.tema-switch[aria-checked="true"] .tema-perilla{transform:translateX(16px)}
+.tema-switch:focus-visible,.top a.go:focus-visible,.btns a:focus-visible,.btns button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .wrap{max-width:1180px;margin:0 auto;padding:24px 16px 56px;display:grid;gap:22px}
-.eye{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,5vw,40px);line-height:1.05;margin:4px 0 6px}
+.eye{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+h1{font-weight:700;letter-spacing:-.02em;font-size:clamp(28px,5vw,40px);line-height:1.05;margin:4px 0 6px}
 .lead{margin:0;color:var(--muted);max-width:72ch}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:10px;align-content:start}
-.card h2{font-family:var(--display);font-weight:800;font-size:20px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px;align-content:start}
+.card h2{font-weight:700;letter-spacing:-.01em;font-size:20px;margin:0}
 .card .meta{font-size:13px;color:var(--muted)}
-.card img{width:100%;height:auto;border-radius:6px;border:1px solid var(--line);background:#fff}
+.card img{width:100%;height:auto;border-radius:9px;border:1px solid var(--line);background:#fff}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
-.btns button,.btns a{font:600 15px var(--body);padding:9px 14px;border-radius:6px;border:1px solid var(--fg);background:var(--fg);color:var(--bg);cursor:pointer;text-decoration:none}
-.btns .sec{background:transparent;color:var(--fg)}
-.falta{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:6px}
+.btns button,.btns a{font:600 14px var(--body);padding:9px 14px;border-radius:9px;border:1px solid var(--primary);background:var(--primary);color:#fff;cursor:pointer;text-decoration:none}
+.btns button:hover,.btns a:hover{background:var(--primary-dark)}
+.btns .sec{background:var(--panel);color:var(--fg);border-color:var(--line)}
+.btns .sec:hover{background:var(--tint2)}
+.falta{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:9px}
+@media (max-width:520px){.tema-txt{display:none}}
 </style>
 </head>
 <body>
 <header class="top">
-  <a href="../">‹ Plan</a>
+  <a class="logo" href="https://www.summit.com.uy/" target="_blank" rel="noopener noreferrer" title="Summit"><img src="../logo-summit.svg" alt="Summit"></a>
   <p class="tt">Viento Summit</p>
+  <button id="btnTema" type="button" class="tema-switch" role="switch" aria-checked="false" title="Pasar a modo oscuro"><span class="tema-pista"><span class="tema-perilla"></span></span><span class="tema-txt">Modo oscuro</span></button>
+  <a class="go" href="../">‹ Plan</a>
 </header>
 <div class="wrap">
   <header>
@@ -73,6 +87,26 @@ document.querySelectorAll(".card").forEach(async card => {
   function alertaDescarga(){ dl.click(); }
   btns.append(share, dl);
 });
+</script>
+<script>
+(function(){
+  const b = document.getElementById("btnTema");
+  const pintar = () => {
+    const at = document.documentElement.getAttribute("data-theme");
+    const oscuro = at ? at === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    b.setAttribute("aria-checked", oscuro ? "true" : "false");
+    b.title = oscuro ? "Pasar a modo claro" : "Pasar a modo oscuro";
+    b.querySelector(".tema-txt").textContent = oscuro ? "Modo claro" : "Modo oscuro";
+  };
+  try { const g = localStorage.getItem("tema"); if (g) document.documentElement.setAttribute("data-theme", g === "oscuro" ? "dark" : "light"); } catch (e) {}
+  pintar();
+  b.addEventListener("click", () => {
+    const oscuro = b.getAttribute("aria-checked") !== "true";
+    document.documentElement.setAttribute("data-theme", oscuro ? "dark" : "light");
+    try { localStorage.setItem("tema", oscuro ? "oscuro" : "claro"); } catch (e) {}
+    pintar();
+  });
+})();
 </script>
 </body>
 </html>
