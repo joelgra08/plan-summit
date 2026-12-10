@@ -158,6 +158,18 @@ h1,h2,.dnum,.fact b{font-weight:700;letter-spacing:-.02em}
 thead th{background:var(--tint2)}
 tr.today td{background:var(--hl)}
 .day.today{border-color:var(--primary)}
+
+/* Cabezal en celular: una sola fila */
+@media (max-width:600px){
+  .topbar{flex-wrap:nowrap;gap:8px;min-height:54px;padding-block:7px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+  .topbar img{height:30px;max-width:40px}
+  .topbar .tt{font-size:15px;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .topbar .tt2,.topbar .tema-txt,.topbar .lg{display:none}
+  .topbar .sp{flex:1 1 0}
+  .topbar button.tema-switch{padding:4px 2px}
+  .topbar a.go{padding:6px 9px;font-size:13px}
+}
+@media (max-width:380px){.topbar{gap:6px}.topbar img{height:26px}.topbar .tt{font-size:14px}.topbar a.go{padding:5px 7px;font-size:12.5px}.tema-pista{width:32px;height:18px}.tema-perilla{width:14px;height:14px}.topbar button.tema-switch[aria-checked="true"] .tema-perilla{transform:translateX(14px)}}
 </style>
 <style>body{margin:0}</style>
 </head>
@@ -168,7 +180,7 @@ tr.today td{background:var(--hl)}
   <span class="sp"></span>
   <button id="btnTema" type="button" class="tema-switch" role="switch" aria-checked="false" title="Pasar a modo oscuro"><span class="tema-pista"><span class="tema-perilla"></span></span><span class="tema-txt">Modo oscuro</span></button>
   <a class="go" href="viento/">Viento</a>
-  <a class="go" href="https://joelgra08.github.io/control-hormigon/" target="_blank" rel="noopener noreferrer">Control de Hormigón ↗</a>
+  <a class="go" href="https://joelgra08.github.io/control-hormigon/" target="_blank" rel="noopener noreferrer" title="Control de Hormigón">Control<span class="lg"> de Hormigón</span> ↗</a>
 </header>
 <div class="wrap">
 <header>
@@ -257,7 +269,7 @@ tr.today td{background:var(--hl)}
     <li>Todos los pisos con la planta tipo; los retranqueos se ajustan después. Entre niveles, 2,88 m. Los m³ son los de la app, sin desperdicio; la escalera (1,8 m³) va con la losa S2.</li>
   </ul>
 </details>
-<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.9.5</footer>
+<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.9.6</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
