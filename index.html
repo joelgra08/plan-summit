@@ -257,7 +257,7 @@ tr.today td{background:var(--hl)}
     <li>Todos los pisos con la planta tipo; los retranqueos se ajustan después. Entre niveles, 2,88 m. Los m³ son los de la app, sin desperdicio; la escalera (1,8 m³) va con la losa S2.</li>
   </ul>
 </details>
-<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.9.4</footer>
+<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.9.5</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -463,14 +463,14 @@ Object.assign(DAYS[DAYS.length - 1], { slab:{1:"pour",2:"pour"}, o35:73, lvl:"Lo
 nada(112, 111, 112, 111, "Losa N112", [["nopour","Ráfagas de hasta 116 km/h: sin llenados"], ["steel","Losa N112 S2: terminar el resto si el viento deja"]], {1:"done",2:"steel"});
 DAYS[DAYS.length - 1].s2cut = {a:"done", b:"steel", ma:21.2, mb:51.5};
 // vie 11/12: resto de losa N112 S2 + escalera + pilares de S3 de N111 (T04, C05, E05, D04A, C04)
-// + G08 y F09 de N112 sobre la losa S1 (decidido en obra; los moldes chicos van en C04, D04A, E05 y G08)
+// + G08, F09 y núcleo T02 inf. de N112 sobre la losa S1 (decidido en obra; los moldes chicos van en C04, D04A, E05 y G08)
 s12(112, ["T04 fachada der.", "C05", "E05", "D04A", "C04"]);
-{ const d = DAYS[DAYS.length - 1], s1 = ["G08", "F09"];
-  Object.assign(d, { s2cut:{a:"done", b:"pour", ma:21.2, mb:51.5}, slab:{1:"done",2:"pour"}, o35:51.5, lvl:"Resto de losa N112 S2 + escalera", what:"Resto de losa N112 S2 + escalera + T04, C05, E05, D04A y C04 (N111) + G08 y F09 (N112)" });
+{ const d = DAYS[DAYS.length - 1], s1 = ["G08", "F09", "T02 asc. inf. izq."];
+  Object.assign(d, { s2cut:{a:"done", b:"pour", ma:21.2, mb:51.5}, slab:{1:"done",2:"pour"}, o35:51.5, lvl:"Resto de losa N112 S2 + escalera", what:"Resto de losa N112 S2 + escalera + T04, C05, E05, D04A y C04 (N111) + G08, F09 y T02 inf. (N112)" });
   d.uv = s1.map(c => ({ c, n:112 })); d.o45 = Math.round((d.o45 + m3of(s1)) * 10) / 10;
-  d.tasks.push(["pour","17 h: G08 y F09 de N112 sobre la losa S1 (grúa)"]); s1.forEach(c => vday(112, [c])); }
+  d.tasks.push(["pour","17 h: G08, F09 y núcleo T02 inf. de N112 sobre la losa S1 (grúa)"]); s1.forEach(c => vday(112, [c])); }
 DAYS[DAYS.length - 1].tasks[2] = ["pour","Llenar el resto de la losa N112 S2 y la escalera con bomba (≈52 m³)"];
-vv(112, ["G07", "F07", "H09", "G09", "T02 asc. inf. izq."], [UPS3, ["form","Losa N112 S3: encofrado"]], {}, {1:"done",2:"done",3:"form"});
+vv(112, ["G07", "F07", "H09", "G09"], [UPS3, ["form","Losa N112 S3: encofrado"]], {}, {1:"done",2:"done",3:"form"});
 s3(112, SNUC);
 vv(112, [...SPATA, "T05 fachada inf."], [], {});
 vv(112, S3G, [], {});
