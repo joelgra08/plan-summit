@@ -217,7 +217,7 @@ details.sup .notes{margin-top:10px}
     <li>Todos los pisos con la planta tipo; los retranqueos se ajustan después. Entre niveles, 2,88 m. Los m³ son los de la app, sin desperdicio; la escalera (1,8 m³) va con la losa S2.</li>
   </ul>
 </details>
-<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.8.7</footer>
+<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.8.8</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -418,12 +418,13 @@ nada(112, 111, 112, 111, "Losa N112", [["nopour","Sin hormigón en torre"], ["st
 // mié 9/12 (real): losa N112 S1 + parte de S2 (73 m³); no se llenaron los volcados ni el resto de S2
 e0(112, []);
 Object.assign(DAYS[DAYS.length - 1], { slab:{1:"pour",2:"pour"}, o35:73, lvl:"Losa N112 S1 + parte de S2", what:"Losa N112 S1 + parte de S2 (73 m³)",
-  tasks:[["pour","Losa N112 S1 + franja de S2 con bomba (73 m³)"], ["nopour","Vientos: no se llenaron los volcados ni el resto de S2"]] });
+  tasks:[["pour","Losa N112 S1 + franja de S2 con bomba (73 m³)"], ["nopour","Vientos: no se llenaron los volcados ni el resto de S2"]], s2cut:{a:"pour", b:"steel", ma:21.2, mb:51.5} });
 // jue 10/12: pronóstico de ráfagas de hasta 116 km/h (parada de grúa de 9 a 19 h)
 nada(112, 111, 112, 111, "Losa N112", [["nopour","Ráfagas de hasta 116 km/h: sin llenados"], ["steel","Losa N112 S2: terminar el resto si el viento deja"]], {1:"done",2:"steel"});
+DAYS[DAYS.length - 1].s2cut = {a:"done", b:"steel", ma:21.2, mb:51.5};
 // vie 11/12: resto de losa N112 S2 + escalera + pilares de S3 de N111 (T04, C05, E05, D04A, C04)
 s12(112, ["T04 fachada der.", "C05", "E05", "D04A", "C04"]);
-Object.assign(DAYS[DAYS.length - 1], { slab:{1:"done",2:"pour"}, o35:51.5, lvl:"Resto de losa N112 S2 + escalera", what:"Resto de losa N112 S2 + escalera + T04, C05, E05, D04A y C04" });
+Object.assign(DAYS[DAYS.length - 1], { s2cut:{a:"done", b:"pour", ma:21.2, mb:51.5}, slab:{1:"done",2:"pour"}, o35:51.5, lvl:"Resto de losa N112 S2 + escalera", what:"Resto de losa N112 S2 + escalera + T04, C05, E05, D04A y C04" });
 DAYS[DAYS.length - 1].tasks[2] = ["pour","Llenar el resto de la losa N112 S2 y la escalera con bomba (≈52 m³)"];
 vv(112, G1, [UPS3, ["form","Losa N112 S3: encofrado"]], {}, {1:"done",2:"done",3:"form"});
 s3(112, SNUC);
@@ -498,6 +499,12 @@ let renderer, scene, camera, controls, groups = {}, mats = {};
 function shapeOf(poly){ return new THREE.Shape(poly.map(([x,y]) => new THREE.Vector2(y*S, -x*S))); }
 function prismH(poly, holes, h, y0){ const sh = shapeOf(poly); (holes || []).forEach(hp => sh.holes.push(new THREE.Path(hp.map(([x,y]) => new THREE.Vector2(y*S, -x*S))))); const g = new THREE.ExtrudeGeometry(sh, {depth:h, bevelEnabled:false}); g.rotateX(Math.PI/2); g.translate(0, y0 + h, 0); return g; }
 function prism(poly, h, y0){ const g = new THREE.ExtrudeGeometry(shapeOf(poly), {depth:h, bevelEnabled:false}); g.rotateX(Math.PI/2); g.translate(0, y0 + h, 0); return g; }
+// Corte de S2 para llenados parciales (9/12: S1 + franja de S2 = 73 m³). A→B en planta; "a" es el lado de S1.
+const S2CUT = { A:[90,289], B:[510,460] };
+function clipH(p, A, B){ const side = q => (B[0]-A[0])*(q[1]-A[1]) - (B[1]-A[1])*(q[0]-A[0]); const out = [];
+  for (let i = 0; i < p.length; i++){ const c = p[i], n = p[(i+1) % p.length], sc = side(c), sn = side(n);
+    if (sc >= 0) out.push(c); if ((sc >= 0) !== (sn >= 0)) { const r = sc / (sc - sn); out.push([c[0] + r*(n[0]-c[0]), c[1] + r*(n[1]-c[1])]); } }
+  return out; }
 function build(){
   scene = new THREE.Scene();
   scene.add(new THREE.AmbientLight(0xffffff, .62));
@@ -515,6 +522,7 @@ function build(){
   // Verticales del piso de abajo que se llenan desfasados (d.xv): colgando bajo la losa base
   DATA.els.forEach(e => { if (e.t !== "E") add(prism(e.p, H, -E - H), "x:"+e.c); });
   DATA.sl.forEach((s,i) => add(prism(s.p, E, H), "s"+(i+1)));
+  add(prism(clipH(DATA.sl[1].p, S2CUT.A, S2CUT.B), E, H), "s2a"); add(prism(clipH(DATA.sl[1].p, S2CUT.B, S2CUT.A), E, H), "s2b");
   // Losa N110: S2 con la esquina retranqueada y la escalera nueva (arriba: entre N109 y N110; abajo: colgando bajo la losa base)
   add(prismH(DATA.s2ret, DATA.s2retH, E, H), "s2r"); add(prismH(DATA.s2ret, DATA.s2retH, E, -E), "b2r");
   DATA.esc.forEach((q, i) => { add(prism(q.p, q.h, q.y0), "eu" + i); add(prism(q.p, q.h, q.y0 - H - E), "eb" + i); });
@@ -538,6 +546,8 @@ function setDay(day){
   // N110 con retranqueo: arriba en los días de la losa N110; abajo en los días de las verticales N110 → N111
   const up = RETRANQUEO.includes(day.upN), bs = RETRANQUEO.includes(day.baseN), st2 = day.slab[2];
   groups.s2.g.visible = !!st2 && !up; groups.s2r.g.visible = !!st2 && up; if (st2) groups.s2r.mesh.material = mats[st2];
+  const cut = day.s2cut; groups.s2a.g.visible = groups.s2b.g.visible = !!cut;
+  if (cut) { groups.s2.g.visible = false; groups.s2a.mesh.material = mats[cut.a]; groups.s2b.mesh.material = mats[cut.b]; }
   groups.b2.g.visible = !bs; groups.b2r.g.visible = bs; groups.b2r.mesh.material = mats[bm(day.base[2])];
   DATA.esc.forEach((q, i) => {
     groups["eu" + i].g.visible = up && !!st2; if (st2) groups["eu" + i].mesh.material = mats[st2 === "pour" ? "pour" : "esc"];
@@ -562,6 +572,7 @@ function etiqueta(key) {
   }
   const r = /^([sb])(\d)(r?)$/.exec(key);
   if (r) { const n = r[1] === "s" ? d.upN : d.baseN, k = +r[2]; const v = (RETRANQUEO.includes(n) && k === 2) ? 62.9 : M3SL[k]; return `Losa N${n} S${k} · ${m(v)} m³${k === 2 ? " + escalera" : ""}`; }
+  if (key === "s2a" || key === "s2b") { const c = d.s2cut || {}; return key === "s2a" ? `Losa N${d.upN} S2 · franja llenada el 9/12 · ${m(c.ma)} m³` : `Losa N${d.upN} S2 · resto + escalera · ${m(c.mb)} m³`; }
   if (key.startsWith("eu") || key.startsWith("eb")) return `Escalera nueva N${key.startsWith("eu") ? d.upN : d.baseN} · 1,74 m³`;
   return "";
 }
