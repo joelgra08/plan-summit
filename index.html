@@ -257,7 +257,7 @@ tr.today td{background:var(--hl)}
     <li>Todos los pisos con la planta tipo; los retranqueos se ajustan después. Entre niveles, 2,88 m. Los m³ son los de la app, sin desperdicio; la escalera (1,8 m³) va con la losa S2.</li>
   </ul>
 </details>
-<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.9.2</footer>
+<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.9.3</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -463,10 +463,14 @@ Object.assign(DAYS[DAYS.length - 1], { slab:{1:"pour",2:"pour"}, o35:73, lvl:"Lo
 nada(112, 111, 112, 111, "Losa N112", [["nopour","Ráfagas de hasta 116 km/h: sin llenados"], ["steel","Losa N112 S2: terminar el resto si el viento deja"]], {1:"done",2:"steel"});
 DAYS[DAYS.length - 1].s2cut = {a:"done", b:"steel", ma:21.2, mb:51.5};
 // vie 11/12: resto de losa N112 S2 + escalera + pilares de S3 de N111 (T04, C05, E05, D04A, C04)
+// + pilares de S1 sobre N112 (G07, F07, G08, F09, H09), decidido en obra aprovechando que no hay viento
 s12(112, ["T04 fachada der.", "C05", "E05", "D04A", "C04"]);
-Object.assign(DAYS[DAYS.length - 1], { s2cut:{a:"done", b:"pour", ma:21.2, mb:51.5}, slab:{1:"done",2:"pour"}, o35:51.5, lvl:"Resto de losa N112 S2 + escalera", what:"Resto de losa N112 S2 + escalera + T04, C05, E05, D04A y C04" });
+{ const d = DAYS[DAYS.length - 1], s1 = ["G07", "F07", "G08", "F09", "H09"];
+  Object.assign(d, { s2cut:{a:"done", b:"pour", ma:21.2, mb:51.5}, slab:{1:"done",2:"pour"}, o35:51.5, lvl:"Resto de losa N112 S2 + escalera", what:"Resto de losa N112 S2 + escalera + T04, C05, E05, D04A y C04 (N111) + G07, F07, G08, F09 y H09 (N112)" });
+  d.uv = s1.map(c => ({ c, n:112 })); d.o45 = Math.round((d.o45 + m3of(s1)) * 10) / 10;
+  d.tasks.push(["pour","17 h: G07, F07, G08, F09 y H09 de N112 sobre la losa S1 (grúa)"]); s1.forEach(c => vday(112, [c])); }
 DAYS[DAYS.length - 1].tasks[2] = ["pour","Llenar el resto de la losa N112 S2 y la escalera con bomba (≈52 m³)"];
-vv(112, G1, [UPS3, ["form","Losa N112 S3: encofrado"]], {}, {1:"done",2:"done",3:"form"});
+vv(112, ["G09", "T02 asc. inf. izq."], [UPS3, ["form","Losa N112 S3: encofrado"]], {}, {1:"done",2:"done",3:"form"});
 s3(112, SNUC);
 vv(112, [...SPATA, "T05 fachada inf."], [], {});
 vv(112, S3G, [], {});
@@ -561,6 +565,8 @@ function build(){
   DATA.els.forEach(e => { if (e.t !== "E") add(prism(e.p, H, 0), "v:"+e.c); });
   // Verticales del piso de abajo que se llenan desfasados (d.xv): colgando bajo la losa base
   DATA.els.forEach(e => { if (e.t !== "E") add(prism(e.p, H, -E - H), "x:"+e.c); });
+  // Verticales del piso de arriba que se adelantan (d.uv): parados sobre la losa de arriba
+  DATA.els.forEach(e => { if (e.t !== "E") add(prism(e.p, H, H + E), "u:"+e.c); });
   DATA.sl.forEach((s,i) => add(prism(s.p, E, H), "s"+(i+1)));
   add(prism(clipH(DATA.sl[1].p, S2CUT.A, S2CUT.B), E, H), "s2a"); add(prism(clipH(DATA.sl[1].p, S2CUT.B, S2CUT.A), E, H), "s2b");
   // Losa N110: S2 con la esquina retranqueada y la escalera nueva (arriba: entre N109 y N110; abajo: colgando bajo la losa base)
@@ -582,6 +588,8 @@ function setDay(day){
   DATA.els.forEach(e => { const g = groups["v:"+e.c]; if (g) g.mesh.material = mats[day.vert[e.c] || "pend"]; });
   const xv = new Set((day.xv || []).map(x => x.c));
   DATA.els.forEach(e => { const g = groups["x:"+e.c]; if (g) { g.g.visible = xv.has(e.c); g.mesh.material = mats.pour; } });
+  const uv = new Set((day.uv || []).map(x => x.c));
+  DATA.els.forEach(e => { const g = groups["u:"+e.c]; if (g) { g.g.visible = uv.has(e.c); g.mesh.material = mats.pour; } });
   [1,2,3].forEach(k => { const g = groups["s"+k], st = day.slab[k]; g.g.visible = !!st; if (st) g.mesh.material = mats[st]; });
   // N110 con retranqueo: arriba en los días de la losa N110; abajo en los días de las verticales N110 → N111
   const up = RETRANQUEO.includes(day.upN), bs = RETRANQUEO.includes(day.baseN), st2 = day.slab[2];
@@ -604,6 +612,10 @@ function etiqueta(key) {
     const e = DATA.els.find(x => x.c === key.slice(2)); if (!e) return "";
     const nom = e.c.startsWith("T01 escalera") ? (e.c.includes("pata") ? "Núcleo T01 (pata)" : "Núcleo T01") : `${TIPO[e.t] || ""} ${e.c}`;
     return `N${d.vfl} ${nom} · ${m(e.m3)} m³`;
+  }
+  if (key.startsWith("u:")) {
+    const x = (d.uv || []).find(y => y.c === key.slice(2)), e = DATA.els.find(y => y.c === key.slice(2)); if (!x || !e) return "";
+    return `N${x.n} ${TIPO[e.t] || ""} ${e.c} · ${m(e.m3)} m³ (sobre la losa)`;
   }
   if (key.startsWith("x:")) {
     const x = (d.xv || []).find(y => y.c === key.slice(2)), e = DATA.els.find(y => y.c === key.slice(2)); if (!x || !e) return "";
