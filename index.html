@@ -257,7 +257,7 @@ tr.today td{background:var(--hl)}
     <li>Todos los pisos con la planta tipo; los retranqueos se ajustan después. Entre niveles, 2,88 m. Los m³ son los de la app, sin desperdicio; la escalera (1,8 m³) va con la losa S2.</li>
   </ul>
 </details>
-<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.9.1</footer>
+<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.9.2</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -742,8 +742,7 @@ function main(){
     const at = document.documentElement.getAttribute("data-theme");
     const oscuro = at ? at === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
     b.setAttribute("aria-checked", oscuro ? "true" : "false");
-    b.title = oscuro ? "Pasar a modo claro" : "Pasar a modo oscuro";
-    b.querySelector(".tema-txt").textContent = oscuro ? "Modo claro" : "Modo oscuro";
+    b.title = oscuro ? "Modo oscuro activado" : "Modo oscuro desactivado";
   };
   try { const g = localStorage.getItem("tema"); if (g) document.documentElement.setAttribute("data-theme", g === "oscuro" ? "dark" : "light"); } catch (e) {}
   pintar();
