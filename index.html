@@ -217,7 +217,7 @@ details.sup .notes{margin-top:10px}
     <li>Todos los pisos con la planta tipo; los retranqueos se ajustan después. Entre niveles, 2,88 m. Los m³ son los de la app, sin desperdicio; la escalera (1,8 m³) va con la losa S2.</li>
   </ul>
 </details>
-<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.8.6</footer>
+<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 1.8.7</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -415,12 +415,16 @@ nada(111, 111, 112, 111, "Sin llenado", [["nopour","Vientos fuertes: sin llenado
 vv(111, ["T01 escalera pata", "C08", "E06", "T02 asc. sup. der.", "C06"], [["steel","Losa N112 S1: herrería"], ["form","Losa N112 S2: encofrado (pilares de S2 se terminan hoy)"]], {1:"steel",2:"formPart"});
 // mar 8/12 (decidido en obra): sin hormigón en torre, se terminan las losas de S1 y S2
 nada(112, 111, 112, 111, "Losa N112", [["nopour","Sin hormigón en torre"], ["steel","Losa N112 S1: terminar al 100%"], ["steel","Losa N112 S2 y escalera: terminar al 100%"]], {1:"steel",2:"steel"});
-// mié 9/12 (real): vientos, no se terminó S2 ni se llenaron pilares
-nada(112, 111, 112, 111, "Losa N112", [["nopour","Vientos: sin llenados"], ["steel","Losa N112 S2: no se pudo terminar"]], {1:"steel",2:"steel"});
+// mié 9/12 (real): losa N112 S1 + parte de S2 (73 m³); no se llenaron los volcados ni el resto de S2
+e0(112, []);
+Object.assign(DAYS[DAYS.length - 1], { slab:{1:"pour",2:"pour"}, o35:73, lvl:"Losa N112 S1 + parte de S2", what:"Losa N112 S1 + parte de S2 (73 m³)",
+  tasks:[["pour","Losa N112 S1 + franja de S2 con bomba (73 m³)"], ["nopour","Vientos: no se llenaron los volcados ni el resto de S2"]] });
 // jue 10/12: pronóstico de ráfagas de hasta 116 km/h (parada de grúa de 9 a 19 h)
-nada(112, 111, 112, 111, "Losa N112", [["nopour","Ráfagas de hasta 116 km/h: sin llenados"], ["steel","Losa N112 S2: terminar si el viento deja"]], {1:"steel",2:"steel"});
-// vie 11/12: losa N112 S1 + S2 + pilares de S3 de N111 (T04, C05, E05, D04A, C04)
+nada(112, 111, 112, 111, "Losa N112", [["nopour","Ráfagas de hasta 116 km/h: sin llenados"], ["steel","Losa N112 S2: terminar el resto si el viento deja"]], {1:"done",2:"steel"});
+// vie 11/12: resto de losa N112 S2 + escalera + pilares de S3 de N111 (T04, C05, E05, D04A, C04)
 s12(112, ["T04 fachada der.", "C05", "E05", "D04A", "C04"]);
+Object.assign(DAYS[DAYS.length - 1], { slab:{1:"done",2:"pour"}, o35:51.5, lvl:"Resto de losa N112 S2 + escalera", what:"Resto de losa N112 S2 + escalera + T04, C05, E05, D04A y C04" });
+DAYS[DAYS.length - 1].tasks[2] = ["pour","Llenar el resto de la losa N112 S2 y la escalera con bomba (≈52 m³)"];
 vv(112, G1, [UPS3, ["form","Losa N112 S3: encofrado"]], {}, {1:"done",2:"done",3:"form"});
 s3(112, SNUC);
 vv(112, [...SPATA, "T05 fachada inf."], [], {});
