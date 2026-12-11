@@ -269,7 +269,7 @@ tr.today td{background:var(--hl)}
     <li>Todos los pisos con la planta tipo; los retranqueos se ajustan después. Entre niveles, 2,88 m. Los m³ son los de la app, sin desperdicio; la escalera (1,8 m³) va con la losa S2.</li>
   </ul>
 </details>
-<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 2.0.1</footer>
+<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 2.0.2</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -474,20 +474,23 @@ Object.assign(DAYS[DAYS.length - 1], { slab:{1:"pour",2:"pour"}, o35:73, lvl:"Lo
 // jue 10/12: pronóstico de ráfagas de hasta 116 km/h (parada de grúa de 9 a 19 h)
 nada(112, 111, 112, 111, "Losa N112", [["nopour","Ráfagas de hasta 116 km/h: sin llenados"], ["steel","Losa N112 S2: terminar el resto si el viento deja"]], {1:"done",2:"steel"});
 DAYS[DAYS.length - 1].s2cut = {a:"done", b:"steel", ma:21.2, mb:51.5};
-// vie 11/12: resto de losa N112 S2 + escalera + pilares de S3 de N111 (T04, C05, E05, D04A, C04)
-// + G08, F09 y núcleo T02 inf. de N112 sobre la losa S1 (decidido en obra; los moldes chicos van en C04, D04A, E05 y G08)
-s12(112, ["T04 fachada der.", "C05", "E05", "D04A", "C04"]);
-{ const d = DAYS[DAYS.length - 1], s1 = ["G08", "F09", "T02 asc. inf. izq."];
-  Object.assign(d, { s2cut:{a:"done", b:"pour", ma:21.2, mb:51.5}, slab:{1:"done",2:"pour"}, o35:51.5, lvl:"Resto de losa N112 S2 + escalera", what:"Resto de losa N112 S2 + escalera + T04, C05, E05, D04A y C04 (N111) + G08, F09 y T02 inf. (N112)" });
-  d.uv = s1.map(c => ({ c, n:112 })); d.o45 = Math.round((d.o45 + m3of(s1)) * 10) / 10;
-  d.tasks.push(["pour","17 h: G08, F09 y núcleo T02 inf. de N112 sobre la losa S1 (grúa)"]); s1.forEach(c => vday(112, [c])); }
-DAYS[DAYS.length - 1].tasks[2] = ["pour","Llenar el resto de la losa N112 S2 y la escalera con bomba (≈52 m³)"];
-vv(112, ["G07", "F07", "H09", "G09"], [UPS3, ["form","Losa N112 S3: encofrado"]], {}, {1:"done",2:"done",3:"form"});
-s3(112, SNUC);
+// vie 11/12 (real): solo el resto de la losa N112 S2 + escalera; la planta demoró los camiones y los pilares pasan a la semana siguiente
+s12(112, []);
+Object.assign(DAYS[DAYS.length - 1], { s2cut:{a:"done", b:"pour", ma:21.2, mb:51.5}, slab:{1:"done",2:"pour"}, o35:51.5, lvl:"Resto de losa N112 S2 + escalera", what:"Resto de losa N112 S2 + escalera" });
+DAYS[DAYS.length - 1].tasks = [["pour","Llenar el resto de la losa N112 S2 y la escalera con bomba (≈52 m³)"], ["nopour","La planta demoró los camiones: los pilares pasan al lunes"]];
+// lun 14/12: pilares de S3 de N111 (T04, C05, E05, D04A, C04) + G08 y núcleo T02 inf. de N112 (moldes chicos: C04, D04A, E05 y G08)
+vv(111, ["T04 fachada der.", "C05", "E05", "D04A", "C04"], [["form","Losa N112 S3: encofrado (los pilares de S3 de N111 se llenan hoy)"]], {1:"done",2:"done",3:"formPart"});
+{ const d = DAYS[DAYS.length - 1], s1 = ["G08", "T02 asc. inf. izq."];
+  d.uv = s1.map(c => ({ c, n:112 })); d.o45 = Math.round((d.o45 + m3of(s1)) * 10) / 10; d.what += " (N111) + G08 y T02 inf. (N112)";
+  d.tasks.push(["pour","17 h: G08 y núcleo T02 inf. de N112 sobre la losa S1 (grúa)"]); s1.forEach(c => vday(112, [c])); }
+// mar 15/12: resto de S1 + C09 y C09A de N112 (largos F09 y G09 de a dos)
+vv(112, ["G07", "F07", "H09", "F09", "G09", "C09", "C09A"], [["form","Losa N112 S3: terminar el encofrado"], ["steel","Losa N112 S3: herrería"]], {}, {1:"done",2:"done",3:"form"});
+// mié 16/12: losa N112 S3 + núcleo T01 + E09 y D09 (queda justo: el encofrado de S3 se cierra el martes)
+s3(112, ["T01 escalera nucleo", "E09", "D09"]);
+// jue 17/12: pata (después del núcleo), C07, C08, T01 asc. + T05
 vv(112, [...SPATA, "T05 fachada inf."], [], {});
-vv(112, S3G, [], {});
-// vie 18/12: T04 de N112 solo, último llenado del año. Todos los pilares sobre N112 quedan hechos; N113 se arma a la vuelta
-vv(112, ["T04 fachada der."], [["pour","Último llenado del año"], ["nopour","La losa N113 se arma a la vuelta de la licencia"]], {});
+// vie 18/12: pilares de S3 + T04 de N112, último llenado del año. Todos los pilares sobre N112 quedan hechos; N113 se arma a la vuelta
+vv(112, [...S3G, "T04 fachada der."], [["pour","Último llenado del año"], ["nopour","La losa N113 se arma a la vuelta de la licencia"]], {});
 nada(112, 112, 113, 112, "Antes de la licencia", [["nopour","Sin hormigón: desencofrado y orden antes de la licencia"]]);
 nada(112, 112, 113, 112, "Limpieza antes de la licencia", [["nopour","Sin hormigón: tareas de limpieza antes de la licencia de la construcción"]]);
 // Vuelta de la licencia: se arma la losa N113 entera
