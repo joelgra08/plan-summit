@@ -51,7 +51,11 @@ def altura_grua(fecha):
     return info
 
 
-def pedir_open_meteo():
+GUARDADO = AQUI / "pronostico.json"   # último pronóstico bueno de Open-Meteo (respaldo)
+
+
+def pedir_open_meteo(fecha, ahora):
+    """Devuelve (datos horarios, None) o, si Open-Meteo no responde, (último pronóstico guardado, hora en que se bajó)."""
     vars_ = "wind_speed_10m,wind_speed_80m,wind_speed_120m,wind_gusts_10m,wind_direction_10m,temperature_2m,precipitation"
     url = (f"https://api.open-meteo.com/v1/forecast?latitude={LAT}&longitude={LON}&hourly={vars_}"
            f"&timezone=America%2FMontevideo&forecast_days=10&wind_speed_unit=kmh")
@@ -59,12 +63,22 @@ def pedir_open_meteo():
     for intento in range(4):          # Open-Meteo a veces tarda: hasta 4 intentos
         try:
             with urllib.request.urlopen(url, timeout=45) as r:
-                return json.load(r)["hourly"]
+                h = json.load(r)["hourly"]
+            GUARDADO.write_text(json.dumps({"bajado": ahora.isoformat(timespec="minutes"), "hourly": h}))
+            return h, None
         except Exception as e:
             if intento == 3:
-                raise
+                print(f"Open-Meteo no respondió ({e}); pruebo con el último pronóstico guardado")
+                break
             print(f"Open-Meteo no respondió ({e}); reintento en 30 s")
             time.sleep(30)
+    # respaldo: el último pronóstico bueno, si cubre las horas del día pedido
+    if GUARDADO.exists():
+        g = json.loads(GUARDADO.read_text())
+        horas = set(g["hourly"]["time"])
+        if all(f"{fecha.isoformat()}T{b:02d}:00" in horas and f"{fecha.isoformat()}T{b + 1:02d}:00" in horas for b in BLOQUES):
+            return g["hourly"], datetime.fromisoformat(g["bajado"])
+    raise SystemExit("Open-Meteo no respondió y no hay un pronóstico guardado que cubra ese día")
 
 
 def datos_demo(fecha):
@@ -318,10 +332,12 @@ def main():
     ahora = datetime.now(TZ)
     fecha = fecha_objetivo(modo, ahora)
     alt = altura_grua(fecha)
-    h = datos_demo(fecha) if demo else pedir_open_meteo()
+    h, respaldo = (datos_demo(fecha), None) if demo else pedir_open_meteo(fecha, ahora)
     filas = armar_bloques(h, fecha, alt["altura"])
     nombre = modo if modo in ("hoy", "manana") else "dia"   # fecha puntual -> viento/dia.png
     fuente = "Datos de ejemplo (Windguru 2/12)" if demo else "Open-Meteo"
+    if respaldo:
+        fuente = f"Open-Meteo (guardado {respaldo.strftime('%d/%m %H:%M')})"
     cq.cargar_sectores(alt["sectores"])
     tarjeta = dibujar(filas, fecha, modo, alt, ahora.strftime("%d/%m %H:%M"), None, fuente)
     nota = None if demo else [
@@ -335,7 +351,9 @@ def main():
         f"{round((1 - AJUSTE_RAFAGA) * 100)} % menos sobre el pronóstico. Criterio de obra: grúa parada con viento medio de más de "
         f"{PARADA_VIENTO} km/h; con ráfagas en grúa desde {PRECAUCION} km/h, cuidado (en rojo desde {LIMITE}).",
         f"Es un pronóstico, no una medición: manda siempre el anemómetro de la grúa. "
-        f"Generado automáticamente el {ahora.strftime('%d/%m/%Y %H:%M')}.",
+        f"Generado automáticamente el {ahora.strftime('%d/%m/%Y %H:%M')}."
+        + (f" Open-Meteo no respondió a esta hora, así que se usó el pronóstico que se bajó el "
+           f"{respaldo.strftime('%d/%m a las %H:%M')}." if respaldo else ""),
     ]
     agregar_croquis(tarjeta, filas, nota).save(AQUI / f"{nombre}.png")
     (AQUI / f"{nombre}.json").write_text(json.dumps(
@@ -348,7 +366,8 @@ def main():
         f_ = json.loads((AQUI / "hoy.json").read_text())["fecha"]
         shutil.copyfile(AQUI / "hoy.png", hist / f"{f_}.png")
         shutil.copyfile(AQUI / "hoy.json", hist / f"{f_}.json")
-    print(f"{nombre}.png -> {fecha} · N{alt['losa']} · grúa a ~{alt['altura']} m · {resumen(filas)[1]}")
+    print(f"{nombre}.png -> {fecha} · N{alt['losa']} · grúa a ~{alt['altura']} m · {resumen(filas)[1]}"
+          + (f" · RESPALDO del {respaldo.strftime('%d/%m %H:%M')}" if respaldo else ""))
 
 
 if __name__ == "__main__":
