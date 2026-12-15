@@ -360,7 +360,7 @@ def main():
         {"fecha": fecha.isoformat(), "emitido": ahora.isoformat(timespec="minutes"), "losa": alt["losa"],
          "altura_grua": alt["altura"], "parada_viento_medio": PARADA_VIENTO, "limite": LIMITE, "precaucion": PRECAUCION, "bloques": filas,
          "resumen": resumen(filas)[1]}, ensure_ascii=False, indent=1))
-    if modo == "hoy":   # historial: una imagen por día de pronóstico (se sobrescribe si se corre dos veces)
+    if modo == "hoy" and "--sin-historial" not in sys.argv:   # historial: una imagen por día de pronóstico (se sobrescribe si se corre dos veces)
         import shutil
         hist = AQUI / "historial"; hist.mkdir(exist_ok=True)
         f_ = json.loads((AQUI / "hoy.json").read_text())["fecha"]

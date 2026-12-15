@@ -2,12 +2,9 @@ name: Reporte de viento
 
 on:
   schedule:
-    # GitHub a veces larga estos horarios con horas de atraso: por eso hay dos por turno
-    # y el modo se decide por la hora real en que corre (no por cuál horario disparó).
-    - cron: "45 8 * * 1-5"    # 05:45 Montevideo (UTC-3): pronóstico del día + mañana
-    - cron: "20 9 * * 1-5"    # 06:20 Montevideo: repaso por si el anterior no corrió
-    - cron: "30 21 * * 1-5"   # 18:30 Montevideo: pronóstico del próximo día hábil
-    - cron: "5 22 * * 1-5"    # 19:05 Montevideo: repaso
+    # dos veces por día, de lunes a viernes; cada corrida genera "hoy" y "mañana"
+    - cron: "45 8 * * 1-5"    # 05:45 Montevideo (UTC-3)
+    - cron: "30 21 * * 1-5"   # 18:30 Montevideo
   workflow_dispatch:
     inputs:
       modo:
@@ -39,15 +36,20 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "modo=${{ inputs.modo }}" >> "$GITHUB_OUTPUT"
           else
-            # programado: antes de las 12 (hora de Montevideo) = hoy, después = mañana
-            h=$(TZ=America/Montevideo date +%H)
-            if [ "$h" -lt 12 ]; then echo "modo=hoy" >> "$GITHUB_OUTPUT"; else echo "modo=manana" >> "$GITHUB_OUTPUT"; fi
+            echo "modo=ambos" >> "$GITHUB_OUTPUT"
           fi
       - name: Generar imagen
         run: |
-          python viento/generar.py ${{ steps.modo.outputs.modo }}
-          # el reporte de la mañana también renueva "mañana", así nunca queda uno viejo
-          if [ "${{ steps.modo.outputs.modo }}" = "hoy" ]; then python viento/generar.py manana; fi
+          m="${{ steps.modo.outputs.modo }}"
+          h=$(TZ=America/Montevideo date +%H)
+          if [ "$m" = "ambos" ] || [ "$m" = "hoy" ]; then
+            # el historial guarda solo la versión de la mañana (antes de las 12, hora de Montevideo),
+            # aunque GitHub largue el horario con atraso
+            if [ "$h" -lt 12 ]; then python viento/generar.py hoy; else python viento/generar.py hoy --sin-historial; fi
+            python viento/generar.py manana
+          else
+            python viento/generar.py "$m"
+          fi
       - name: Publicar
         run: |
           git config user.name "viento-bot"
