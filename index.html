@@ -269,7 +269,7 @@ tr.today td{background:var(--hl)}
     <li>Todos los pisos con la planta tipo; los retranqueos se ajustan después. Entre niveles, 2,88 m. Los m³ son los de la app, sin desperdicio; la escalera (1,8 m³) va con la losa S2.</li>
   </ul>
 </details>
-<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 2.0.2</footer>
+<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 2.0.3</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -732,11 +732,18 @@ function main(){
   const iHoy = (() => { const k = DAYS.findIndex(d => d.d >= TODAY); return k < 0 ? DAYS.length - 1 : k; })();
   const WIN = DAYS.slice(iHoy, iHoy + 15);
   const lastD = DAYS[DAYS.length - 1];
+  // Datos del cabezal, calculados a la fecha de hoy: última losa completa (S3 llenada), ritmo real y losas que faltan
+  const finS3 = {}; DAYS.forEach((d, i) => { const m = /Losa N(\d+) S3/.exec(d.what || ""); if (m && d.o35 > 0 && !(m[1] in finS3)) finS3[m[1]] = i; });
+  const hechas = Object.keys(finS3).map(Number).filter(L => DAYS[finS3[L]].d < TODAY).sort((x, y) => x - y);
+  const ult = hechas.length ? hechas[hechas.length - 1] : null;
+  const ult3 = hechas.slice(-4);
+  const ritmo = ult3.length >= 2 ? Math.round((finS3[ult3[ult3.length - 1]] - finS3[ult3[0]]) / (ult3.length - 1) * 10) / 10 : 7;
+  const faltan = LAST - (ult || 107);
   document.getElementById("facts").innerHTML = [
-    [fdate(DAYS.find(d => d.what.startsWith("Losa N108 S3")).d), "losa N108 completa"],
-    ["7 días", "hábiles por piso (≈3 losas por mes)"],
-    [`${fdate(lastD.d)}/${lastD.d.slice(2,4)}`, `losa N${LAST} completa`],
-    [String(LAST - 107), "losas por delante (N108 a N126)"],
+    ult ? [fdate(DAYS[finS3[ult]].d), `última losa completa (N${ult})`] : ["—", "ninguna losa completa todavía"],
+    [`${String(ritmo).replace(".", ",")} días`, `hábiles por piso (promedio de los últimos ${Math.max(ult3.length - 1, 1)} pisos)`],
+    [`${fdate(lastD.d)}/${lastD.d.slice(2,4)}`, `losa N${LAST} completa (previsto)`],
+    [String(faltan), faltan === 1 ? `losa por delante (N${LAST})` : `losas por delante (N${(ult || 107) + 1} a N${LAST})`],
   ].map(([b,s]) => `<div class="fact"><b>${b}</b><span>${s}</span></div>`).join("");
 
   // Navegación de días
