@@ -269,7 +269,7 @@ tr.today td{background:var(--hl)}
     <li>Todos los pisos con la planta tipo; los retranqueos se ajustan después. Entre niveles, 2,88 m. Los m³ son los de la app, sin desperdicio; la escalera (1,8 m³) va con la losa S2.</li>
   </ul>
 </details>
-<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 2.1.1</footer>
+<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 2.1.2</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -487,11 +487,11 @@ vv(111, ["T04 fachada der.", "C05", "E05", "D04A", "C04"], [["form","Losa N112 S
 vv(112, ["F07", "E09", "T01 asc. sup. izq."], [["nopour","Se rompió la grúa 1: T05, G07, H09 y G09 quedaron armados sin llenar"], ["form","Losa N112 S3: terminar el encofrado"], ["steel","Losa N112 S3: herrería"]], {}, {1:"done",2:"done",3:"form"});
 // mié 16/12: losa N112 S3 + núcleo T01 + E09 y D09 (queda justo: el encofrado de S3 se cierra el martes)
 // mié 16/12 (decidido en obra): losa N112 S3 + núcleo T01 con la bomba. Grúa 1 rota hasta nuevo aviso: sin pilares con grúa.
-// Pendientes sin fecha hasta saber de la grúa: G07, H09, G09 (armados), T05 (armado), C09, C09A, D09 (espera el molde de G09) y C07
-s3(112, ["T01 escalera nucleo"]);
-{ const d = DAYS[DAYS.length - 1], nm = m3of(["T01 escalera nucleo"]);
-  d.o45 = Math.round((d.o45 - nm) * 10) / 10; d.o35 = Math.round((d.o35 + nm) * 10) / 10; d.what = "Losa N112 S3 + núcleo T01 (todo con bomba)";
-  d.tasks = d.tasks.filter(x => !/grúa/.test(x[1])).concat([["pour","Núcleo T01 con la bomba, junto con la losa"], ["nopour","Grúa 1 rota hasta nuevo aviso: G07, H09, G09 y T05 siguen armados sin llenar"]]); }
+// Pendientes sin fecha hasta saber de la grúa: G07, H09, G09 (armados), T05 (armado), C09, C09A y D09 (espera el molde de G09)
+s3(112, ["T01 escalera nucleo", "C07"]);
+{ const d = DAYS[DAYS.length - 1], nm = m3of(["T01 escalera nucleo", "C07"]);
+  d.o45 = Math.round((d.o45 - nm) * 10) / 10; d.o35 = Math.round((d.o35 + nm) * 10) / 10; d.what = "Losa N112 S3 + núcleo T01 y C07 (todo con bomba)";
+  d.tasks = d.tasks.filter(x => !/grúa/.test(x[1])).concat([["pour","Núcleo T01 y C07 con la bomba, junto con la losa"], ["nopour","Grúa 1 rota hasta nuevo aviso: G07, H09, G09 y T05 siguen armados sin llenar"]]); }
 // jue 17/12: pata (después del núcleo) y C08 + parte de S3: T02 sup., C05, E06 y E05 (para no cargar el viernes)
 vv(112, ["T01 escalera pata", "C08", "T02 asc. sup. der.", "C05", "E06", "E05"], [], {});
 // vie 18/12: pilares de S3 + T04 de N112, último llenado del año. Todos los pilares sobre N112 quedan hechos; N113 se arma a la vuelta
