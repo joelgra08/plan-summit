@@ -278,7 +278,7 @@ tr.today td{background:var(--hl)}
     <li>Todos los pisos con la planta tipo; los retranqueos se ajustan después. Entre niveles, 2,88 m. Los m³ son los de la app, sin desperdicio; la escalera (1,8 m³) va con la losa S2.</li>
   </ul>
 </details>
-<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 2.2.0</footer>
+<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 2.2.1</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -498,13 +498,13 @@ vv(112, ["F07", "E09", "T01 asc. sup. izq."], [["nopour","Se rompió la grúa 1:
 // mié 16/12 (decidido en obra): losa N112 S3 + núcleo T01 con la bomba. Grúa 1 rota hasta nuevo aviso: sin pilares con grúa.
 // D09 va el jueves con el molde que libera G09
 s3(112, ["T01 escalera nucleo", "C07", "C09", "C09A"]);
-{ const d = DAYS[DAYS.length - 1], nm = m3of(["T01 escalera nucleo", "C07", "C09", "C09A"]);
-  d.o45 = Math.round((d.o45 - nm) * 10) / 10; d.o35 = Math.round((d.o35 + nm) * 10) / 10; d.what = "Losa N112 S3 + núcleo T01, C07, C09 y C09A (todo con bomba)";
-  d.tasks = d.tasks.filter(x => !/grúa/.test(x[1])).concat([["pour","Núcleo T01, C07, C09 y C09A con la bomba, junto con la losa"]]);
+{ const d = DAYS[DAYS.length - 1], nm = m3of(["T01 escalera nucleo"]);
+  d.o45 = Math.round((d.o45 - nm) * 10) / 10; d.o35 = Math.round((d.o35 + nm) * 10) / 10; d.what = "Losa N112 S3 + núcleo T01 (bomba)";
+  d.tasks = d.tasks.filter(x => !/grúa/.test(x[1])).concat([["pour","Núcleo T01 con la bomba, junto con la losa"]]);
   // Grúa 1 reparada (9:40): se suman G07, H09, G09 y T05, que estaban armados desde el martes
   const g = ["G07", "H09", "G09", "T05 fachada inf."]; g.forEach(c => { d.vert[c] = "pour"; vday(112, [c]); });
-  d.o45 = Math.round((d.o45 + m3of(g)) * 10) / 10; d.what += " + G07, H09, G09 y T05 (grúa)";
-  d.tasks.push(["pour","17 h: G07, H09, G09 y T05 con la grúa 1 (ya reparada)"]); }
+  d.o45 = Math.round((d.o45 + m3of(g) + m3of(["C07", "C09", "C09A"])) * 10) / 10; d.what += " + C07, C09, C09A, G07, H09, G09 y T05 (grúa)";
+  d.tasks.push(["pour","17 h: C07, C09, C09A, G07, H09, G09 y T05 con la grúa 1 (ya reparada)"]); }
 // jue 17/12: pata (después del núcleo) y C08 + parte de S3: T02 sup., C05, E06 y E05 (para no cargar el viernes)
 vv(112, ["T01 escalera pata", "D09", "T02 asc. sup. der.", "C05", "E06", "E05"], [], {});   // D09 usa el molde que libera G09 el 16/12; C08 pasa al viernes
 // vie 18/12: pilares de S3 + T04 de N112, último llenado del año. Todos los pilares sobre N112 quedan hechos; N113 se arma a la vuelta
