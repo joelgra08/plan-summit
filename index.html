@@ -227,6 +227,15 @@ tr.today td{background:var(--hl)}
   <span><i style="--c:#e2b93b"></i>Escalera nueva (N110 y N117)</span>
 </div>
 
+<section style="display:grid;gap:10px" id="semana">
+  <h2>Secuencia de la semana</h2>
+  <div class="objbar">
+    <button type="button" id="btnSem">Copiar secuencia de la semana</button>
+    <button type="button" id="btnSemDesc" class="alt">Descargar</button>
+    <span class="msg" id="semMsg">De hoy al viernes (sábado y domingo: la semana que viene) · para Leticia y el capataz</span>
+  </div>
+</section>
+
 <section style="display:grid;gap:10px" id="reporte">
   <h2>Reporte para proyecto ejecutivo</h2>
   <div class="objbar">
@@ -269,7 +278,7 @@ tr.today td{background:var(--hl)}
     <li>Todos los pisos con la planta tipo; los retranqueos se ajustan después. Entre niveles, 2,88 m. Los m³ son los de la app, sin desperdicio; la escalera (1,8 m³) va con la losa S2.</li>
   </ul>
 </details>
-<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 2.1.5</footer>
+<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 2.2.0</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -882,6 +891,99 @@ async function objDescargar(offset){
 }
 document.getElementById("btnObj").addEventListener("click", () => objDescargar(0));
 document.getElementById("btnObjSig").addEventListener("click", () => objDescargar(1));
+// ---------- Secuencia de la semana (esquema + m³ pedidos) ----------
+function semRango(){
+  const h = new Date(); const dow = h.getDay(); const ini = new Date(h);
+  if (dow === 6) ini.setDate(h.getDate() + 2); else if (dow === 0) ini.setDate(h.getDate() + 1);
+  const vie = new Date(ini); vie.setDate(ini.getDate() + (5 - ini.getDay()));
+  return [iso(ini), iso(vie)];
+}
+function semSub(d){
+  if ((d.o35 || 0) + (d.o45 || 0) > 0) {
+    let s = (d.what || "").replace(/ \((todo )?con bomba\)| \(grúa\)| \(\d+ h\)/g, "").replace(/ \(N1\d\d\)/g, "");
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  const np = (d.tasks || []).find(x => x[0] === "nopour"); const s = np ? np[1].replace(/^Sin hormigón: /, "") : "Sin llenado"; return s.charAt(0).toUpperCase() + s.slice(1);
+}
+async function semImagen(){
+  try { await document.fonts.ready; } catch (e) {}
+  const [a, b] = semRango(); const dias = DAYS.filter(x => x.d >= a && x.d <= b);
+  if (!dias.length) throw new Error("vacío");
+  const SW = 1184, SH = 890, P = 40, HEAD = 170, TOP = 170, GAP = 24, SMALL = 150;
+  const shots = [];
+  for (const d of dias) {
+    const pour = (d.o35 || 0) + (d.o45 || 0) > 0;
+    if (pour && window.THREE && renderer) {
+      homeCam(); setDay(d); renderer.setSize(SW, SH, false); camera.aspect = SW/SH; camera.updateProjectionMatrix(); renderer.render(scene, camera);
+      shots.push(await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = renderer.domElement.toDataURL("image/png"); }));
+    } else shots.push(null);
+  }
+  if (window.THREE && renderer) { const st = document.getElementById("stage"); renderer.setSize(st.clientWidth, st.clientHeight, false); camera.aspect = st.clientWidth/st.clientHeight; camera.updateProjectionMatrix(); }
+  const W = SW + 2*P;
+  const F = (w, s) => `${w} ${s}px Inter, system-ui, sans-serif`;
+  const meas = document.createElement("canvas").getContext("2d"); meas.font = F(400, 30);
+  const subs = dias.map(d => objWrap(meas, semSub(d), SW - 64 - (((d.o35||0) ? 3 : (d.o45||0) ? 2 : 1) * 175)).slice(0, 3));
+  const hd = i => 92 + subs[i].length * 40 + 20;
+  const H = TOP + dias.reduce((s, d, i) => s + hd(i) + (shots[i] ? SH : 0) + GAP, 0) + 80 + 24 + 64 + P;
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  const rr = (x0, y0, w, h, r) => { x.beginPath(); x.roundRect ? x.roundRect(x0, y0, w, h, r) : x.rect(x0, y0, w, h); };
+  x.fillStyle = "#f3f6f4"; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#2f6b49"; x.fillRect(0, 0, W, TOP - 36);
+  const pisos = [...new Set(dias.filter(d => (d.o35||0)+(d.o45||0) > 0).map(d => d.vfl))];
+  x.fillStyle = "#fff"; x.font = F(700, 54); x.fillText("Torre Summit" + (pisos.length ? " · N" + pisos.join("–N") : ""), P, 82);
+  x.fillStyle = "#d6ebdd"; x.font = F(400, 30); x.fillText(`Semana ${fdate(a)} a ${fdate(b)} · m³ pedidos a planta`, P, 122);
+  let y = TOP, tb = 0, tv = 0;
+  const chip = (xr, yy, lab, val, dark) => {
+    x.font = F(600, 26); const w1 = x.measureText(lab).width; x.font = F(700, 40); const w = Math.max(w1, x.measureText(val).width) + 44;
+    x.fillStyle = dark ? "#2f6b49" : "#eef2ef"; rr(xr - w, yy, w, 104, 16); x.fill();
+    x.fillStyle = dark ? "#fff" : "#1c2620"; x.font = F(600, 26); x.fillText(lab, xr - w + 22, yy + 40); x.font = F(700, 40); x.fillText(val, xr - w + 22, yy + 88);
+    return xr - w - 14;
+  };
+  dias.forEach((d, i) => {
+    const bo = d.o35 ? Math.ceil(d.o35 * 1.06) : 0, vo = d.o45 ? Math.ceil(d.o45 - 1e-9) : 0; tb += bo; tv += vo;
+    const sh = shots[i], HD = hd(i), hh = HD + (sh ? SH : 0);
+    x.fillStyle = "#fff"; x.strokeStyle = "#dde5e0"; x.lineWidth = 3; rr(P - 4, y, SW + 8, hh, 26); x.fill(); x.stroke();
+    const [y0, m0, d0] = d.d.split("-").map(Number); const dt = new Date(y0, m0 - 1, d0);
+    const nom = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"][dt.getDay()] + ` ${d0}/${m0}`;
+    x.fillStyle = "#1c2620"; x.font = F(700, 48); x.fillText(nom, P + 32, y + 78);
+    x.fillStyle = "#667b70"; x.font = F(400, 30); subs[i].forEach((ln, k) => x.fillText(ln, P + 32, y + 124 + k * 40));
+    let xr = P + SW - 28;
+    if (bo + vo) { xr = chip(xr, y + 32, "TOTAL", `${bo + vo} m³`, true); if (vo) xr = chip(xr, y + 32, "VOLCADO", `${vo} m³`); if (bo) chip(xr, y + 32, "BOMBEADO", `${bo} m³`); }
+    else { x.font = F(700, 34); const w = x.measureText("Sin hormigón").width + 44; x.fillStyle = "#eef2ef"; rr(xr - w, y + 32, w, 64, 14); x.fill(); x.fillStyle = "#7a1820"; x.fillText("Sin hormigón", xr - w + 22, y + 76); }
+    if (sh) { x.drawImage(sh, P, y + HD, SW, SH); }
+    y += hh + GAP;
+  });
+  x.fillStyle = "#d6ebdd"; rr(P - 4, y, SW + 8, 80, 20); x.fill();
+  x.fillStyle = "#1c2620"; x.font = F(600, 32); x.fillText(`Total semana: ${tb + tv} m³   ·   bombeado ${tb} m³   ·   volcado ${tv} m³`, P + 28, y + 52);
+  y += 80 + 24; let lx = P;
+  [["#e0522b","Se llena ese día"],["#a5aca8","Ya llenado"],["#f0f3f1","Pendiente"]].forEach(([cl, tx]) => {
+    x.fillStyle = cl; x.strokeStyle = "#aab4af"; x.lineWidth = 2; rr(lx, y, 40, 40, 8); x.fill(); if (cl === "#f0f3f1") x.stroke();
+    x.fillStyle = "#1c2620"; x.font = F(400, 32); x.fillText(tx, lx + 56, y + 32); lx += 56 + x.measureText(tx).width + 60;
+  });
+  return await new Promise(r => c.toBlob(r, "image/png"));
+}
+async function semAccion(copiar){
+  const msg = document.getElementById("semMsg"), bs = [document.getElementById("btnSem"), document.getElementById("btnSemDesc")];
+  bs.forEach(x => x.disabled = true); msg.textContent = "Armando la imagen…";
+  const [a, b] = semRango(); const name = `Secuencia ${a.split("-").reverse().join("-")} al ${b.split("-").reverse().join("-")}.png`;
+  const pBlob = semImagen();
+  try {
+    let hecho = false;
+    if (copiar && navigator.clipboard && window.ClipboardItem) {
+      try { await navigator.clipboard.write([new ClipboardItem({ "image/png": pBlob })]); hecho = true; msg.textContent = "Copiada: pegala en WhatsApp."; } catch (e) {}
+    }
+    if (!hecho) {
+      const blob = await pBlob; const file = new File([blob], name, {type:"image/png"});
+      if (navigator.canShare && navigator.canShare({files:[file]}) && /Android|iPhone|iPad/i.test(navigator.userAgent)) { await navigator.share({files:[file], title:name}); msg.textContent = "Imagen lista para compartir."; }
+      else { const l = document.createElement("a"); l.href = URL.createObjectURL(blob); l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 4000);
+        msg.textContent = copiar ? `No se pudo copiar en este navegador: se descargó ${name}` : `Descargada: ${name}`; }
+    }
+  } catch (err) { msg.textContent = err && err.name === "AbortError" ? "De hoy al viernes · para Leticia y el capataz" : "No se pudo armar la imagen en este navegador."; }
+  if (REDRAW) setDay(DAYS[SEL]); verDia(SEL);
+  bs.forEach(x => x.disabled = false);
+}
+document.getElementById("btnSem").addEventListener("click", () => semAccion(true));
+document.getElementById("btnSemDesc").addEventListener("click", () => semAccion(false));
 // ---------- Reporte semanal para proyecto ejecutivo ----------
 function repDatos(refIso){
   const [y,m,d] = refIso.split("-").map(Number); const r = new Date(y, m-1, d);
