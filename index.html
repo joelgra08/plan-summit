@@ -269,7 +269,7 @@ tr.today td{background:var(--hl)}
     <li>Todos los pisos con la planta tipo; los retranqueos se ajustan después. Entre niveles, 2,88 m. Los m³ son los de la app, sin desperdicio; la escalera (1,8 m³) va con la losa S2.</li>
   </ul>
 </details>
-<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 2.0.8</footer>
+<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 2.0.9</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -483,8 +483,8 @@ vv(111, ["T04 fachada der.", "C05", "E05", "D04A", "C04"], [["form","Losa N112 S
 { const d = DAYS[DAYS.length - 1], s1 = ["G08", "T02 asc. inf. izq.", "F09"];   // F09 también se llenó (real)
   d.uv = s1.map(c => ({ c, n:112 })); d.o45 = Math.round((d.o45 + m3of(s1)) * 10) / 10; d.what += " (N111) + G08, T02 inf. y F09 (N112) + 2.ª etapa de vigas de losa (4,78 m³)"; d.o45 = Math.round((d.o45 + 4.78) * 10) / 10;
   d.tasks.push(["pour","17 h: G08, núcleo T02 inf. y F09 de N112 sobre la losa S1 (grúa)"], ["pour","Segunda etapa de vigas de losa: 4,78 m³ (camión de 5 m³)"]); s1.forEach(c => vday(112, [c])); }
-// mar 15/12: resto de S1 + E09, T01 asc. y T05 de N112 (decidido en obra; C09 y C09A pasan al miércoles)
-vv(112, ["G07", "F07", "H09", "G09", "E09", "T01 asc. sup. izq.", "T05 fachada inf."], [["form","Losa N112 S3: terminar el encofrado"], ["steel","Losa N112 S3: herrería"]], {}, {1:"done",2:"done",3:"form"});
+// mar 15/12 (real): F07, E09 y T01 asc. de N112; se rompió la grúa 1 y T05, G07, H09 y G09 quedaron armados sin llenar
+vv(112, ["F07", "E09", "T01 asc. sup. izq."], [["nopour","Se rompió la grúa 1: T05, G07, H09 y G09 quedaron armados sin llenar"], ["form","Losa N112 S3: terminar el encofrado"], ["steel","Losa N112 S3: herrería"]], {}, {1:"done",2:"done",3:"form"});
 // mié 16/12: losa N112 S3 + núcleo T01 + E09 y D09 (queda justo: el encofrado de S3 se cierra el martes)
 s3(112, ["T01 escalera nucleo", "D09", "C09", "C09A", "C07"]);
 // jue 17/12: pata (después del núcleo) y C08 + parte de S3: T02 sup., C05, E06 y E05 (para no cargar el viernes)
