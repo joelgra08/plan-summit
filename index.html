@@ -278,7 +278,7 @@ tr.today td{background:var(--hl)}
     <li>Todos los pisos con la planta tipo; los retranqueos se ajustan después. Entre niveles, 2,88 m. Los m³ son los de la app, sin desperdicio; la escalera (1,8 m³) va con la losa S2.</li>
   </ul>
 </details>
-<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 2.2.2</footer>
+<footer class="footer-note">Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión 2.2.3</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -493,21 +493,24 @@ vv(111, ["T04 fachada der.", "C05", "E05", "D04A", "C04"], [["form","Losa N112 S
   d.uv = s1.map(c => ({ c, n:112 })); d.o45 = Math.round((d.o45 + m3of(s1)) * 10) / 10; d.what += " (N111) + G08, T02 inf. y F09 (N112) + 2.ª etapa de vigas de losa (4,78 m³)"; d.o45 = Math.round((d.o45 + 4.78) * 10) / 10;
   d.tasks.push(["pour","17 h: G08, núcleo T02 inf. y F09 de N112 sobre la losa S1 (grúa)"], ["pour","Segunda etapa de vigas de losa: 4,78 m³ (camión de 5 m³)"]); s1.forEach(c => vday(112, [c])); }
 // mar 15/12 (real): F07, E09 y T01 asc. de N112; se rompió la grúa 1 y T05, G07, H09 y G09 quedaron armados sin llenar
-vv(112, ["F07", "E09", "T01 asc. sup. izq."], [["nopour","Se rompió la grúa 1: T05, G07, H09 y G09 quedaron armados sin llenar"], ["form","Losa N112 S3: terminar el encofrado"], ["steel","Losa N112 S3: herrería"]], {}, {1:"done",2:"done",3:"form"});
+vv(112, ["F07", "E09", "T01 asc. sup. izq.", "G09"],   // G09 al final también se llenó el 15/12 (real)
+ [["nopour","Se rompió la grúa 1: T05, G07, H09 y G09 quedaron armados sin llenar"], ["form","Losa N112 S3: terminar el encofrado"], ["steel","Losa N112 S3: herrería"]], {}, {1:"done",2:"done",3:"form"});
 // mié 16/12: losa N112 S3 + núcleo T01 + E09 y D09 (queda justo: el encofrado de S3 se cierra el martes)
 // mié 16/12 (real): losa N112 S3 sin la 2.ª etapa de vigas (8 m³) + C07, C09, C09A, G07, H09 y G09 con la grúa.
 // Por incumplimientos de Cielo Azul quedaron para el jueves el núcleo T01, T05 y las vigas de S3 2.ª etapa
-s3(112, ["C07", "C09", "C09A", "G07", "H09", "G09"]);
+s3(112, ["C07", "C09", "C09A", "G07", "H09", "D09"]);   // D09 se llenó el 16/12 (real); G09 fue el 15/12
 { const d = DAYS[DAYS.length - 1];
-  d.o35 = Math.round((d.o35 - 8) * 10) / 10; d.what = "Losa N112 S3 (sin vigas 2.ª etapa) + C07, C09, C09A, G07, H09 y G09 (grúa)";
-  d.tasks = d.tasks.filter(x => !/grúa/.test(x[1])).concat([["pour","17 h: C07, C09, C09A, G07, H09 y G09 con la grúa"], ["nopour","Incumplimientos de Cielo Azul: núcleo T01, T05 y vigas de S3 2.ª etapa pasan al jueves"]]); }
+  d.o35 = Math.round((d.o35 - 8) * 10) / 10; d.what = "Losa N112 S3 (sin vigas 2.ª etapa) + C07, C09, C09A, G07, H09 y D09 (grúa)";
+  d.tasks = d.tasks.filter(x => !/grúa/.test(x[1])).concat([["pour","17 h: C07, C09, C09A, G07, H09 y D09 con la grúa"], ["nopour","Incumplimientos de Cielo Azul: núcleo T01, T05 y vigas de S3 2.ª etapa pasan al jueves"]]); }
 // jue 17/12: núcleo T01 + vigas S3 2.ª etapa con bomba; T05, D09, T02 sup., E06 y E05 con la grúa (D09 usa el molde que liberó G09)
-vv(112, ["T01 escalera nucleo", "T05 fachada inf.", "D09", "T02 asc. sup. der.", "E06", "E05"], [["pour","Bomba: núcleo T01 + vigas de S3 2.ª etapa (8 m³)"]], {});
+vv(112, ["T01 escalera nucleo", "T05 fachada inf.", "C08", "T02 asc. sup. der.", "E06", "E05"],   // C08 se llenó el 17/12 (real)
+ [["pour","Bomba: núcleo T01 + vigas de S3 2.ª etapa (8 m³)"]], {});
 { const d = DAYS[DAYS.length - 1], nm = m3of(["T01 escalera nucleo"]);
   d.o45 = Math.round((d.o45 - nm) * 10) / 10; d.o35 = Math.round((nm + 8) * 10) / 10;
-  d.what = "Núcleo T01 + vigas S3 2.ª etapa (bomba) + T05, D09, T02 sup., E06 y E05 (grúa)"; }
+  d.what = "Núcleo T01 + vigas S3 2.ª etapa (bomba) + T05, C08, T02 sup., E06 y E05 (grúa)"; }
 // vie 18/12: pata (después del núcleo), C05, C04, D04A, C06, T04 y C08; último llenado del año. Todos los pilares sobre N112 quedan hechos; N113 se arma a la vuelta
-vv(112, ["T01 escalera pata", "C05", "C04", "D04A", "C06", "T04 fachada der.", "C08"], [["pour","Último llenado del año"], ["nopour","La losa N113 se arma a la vuelta de la licencia"]], {});
+vv(112, ["T01 escalera pata", "C05", "C04", "D04A", "C06", "T04 fachada der."],   // C05 hoy; C08 y C05 comparten molde
+ [["pour","Último llenado del año"], ["nopour","La losa N113 se arma a la vuelta de la licencia"]], {});
 nada(112, 112, 113, 112, "Antes de la licencia", [["nopour","Sin hormigón: desencofrado y orden antes de la licencia"]]);
 nada(112, 112, 113, 112, "Limpieza antes de la licencia", [["nopour","Sin hormigón: tareas de limpieza antes de la licencia de la construcción"]]);
 // Vuelta de la licencia: se arma la losa N113 entera
