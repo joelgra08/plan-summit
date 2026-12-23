@@ -1,0 +1,66 @@
+{
+ "fecha": "2026-12-23",
+ "emitido": "2026-12-23T05:50-03:00",
+ "losa": 112,
+ "altura_grua": 42,
+ "parada_viento_medio": 38,
+ "limite": 45,
+ "precaucion": 38,
+ "bloques": [
+  {
+   "bloque": "07–09",
+   "viento": 14,
+   "rafaga": 30,
+   "rafaga_grua": 46,
+   "dir": 317.5,
+   "temp": 25,
+   "lluvia": 0.7
+  },
+  {
+   "bloque": "09–11",
+   "viento": 22,
+   "rafaga": 42,
+   "rafaga_grua": 52,
+   "dir": 291.0,
+   "temp": 26,
+   "lluvia": 0.0
+  },
+  {
+   "bloque": "11–13",
+   "viento": 15,
+   "rafaga": 31,
+   "rafaga_grua": 38,
+   "dir": 299.0,
+   "temp": 28,
+   "lluvia": 0.0
+  },
+  {
+   "bloque": "13–15",
+   "viento": 20,
+   "rafaga": 40,
+   "rafaga_grua": 48,
+   "dir": 308.0,
+   "temp": 29,
+   "lluvia": 0.0
+  },
+  {
+   "bloque": "15–17",
+   "viento": 18,
+   "rafaga": 40,
+   "rafaga_grua": 48,
+   "dir": 293.0,
+   "temp": 30,
+   "lluvia": 0.0
+  },
+  {
+   "bloque": "17–19",
+   "viento": 11,
+   "rafaga": 28,
+   "rafaga_grua": 32,
+   "dir": 206.0,
+   "temp": 28,
+   "lluvia": 0.0
+  }
+ ],
+ "resumen": "Cuidado 7 a 17 h · OK 17 a 19 h"
+}
