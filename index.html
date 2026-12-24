@@ -1071,7 +1071,12 @@ async function repDescargar(){
   btn.disabled = false;
 }
 document.getElementById("btnRep").addEventListener("click", repDescargar);
-main();
+// Modo "datos": Control de Hormigón abre esta página oculta (?datos=1) y recibe los llenados de cada día para "Importar desde plan diario".
+if (/[?&]datos=1\b/.test(location.search) && window.parent !== window) {
+  try { window.parent.postMessage({ tipo: "plan-dias", v: 1, dias: DAYS.map(d => ({ fecha: d.d, items: itemsPlan(d) })) }, "*"); } catch (err) { /* sin padre */ }
+} else {
+  main();
+}
 </script>
 
 </body>
