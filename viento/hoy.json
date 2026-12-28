@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-25",
- "emitido": "2026-12-25T22:30-03:00",
+ "fecha": "2026-12-28",
+ "emitido": "2026-12-28T05:50-03:00",
  "losa": 112,
  "altura_grua": 42,
  "parada_viento_medio": 38,
@@ -9,58 +9,58 @@
  "bloques": [
   {
    "bloque": "07–09",
-   "viento": 11,
+   "viento": 12,
    "rafaga": 23,
-   "rafaga_grua": 29,
-   "dir": 93.50000000000001,
-   "temp": 22,
+   "rafaga_grua": 31,
+   "dir": 22.500000000000004,
+   "temp": 16,
    "lluvia": 0.0
   },
   {
    "bloque": "09–11",
-   "viento": 14,
-   "rafaga": 29,
-   "rafaga_grua": 36,
-   "dir": 91.50000000000001,
-   "temp": 25,
+   "viento": 13,
+   "rafaga": 27,
+   "rafaga_grua": 32,
+   "dir": 39.0,
+   "temp": 19,
    "lluvia": 0.0
   },
   {
    "bloque": "11–13",
-   "viento": 20,
-   "rafaga": 39,
-   "rafaga_grua": 49,
-   "dir": 86.0,
-   "temp": 27,
+   "viento": 12,
+   "rafaga": 28,
+   "rafaga_grua": 33,
+   "dir": 35.00000000000001,
+   "temp": 23,
    "lluvia": 0.0
   },
   {
    "bloque": "13–15",
-   "viento": 25,
-   "rafaga": 47,
-   "rafaga_grua": 58,
-   "dir": 86.5,
-   "temp": 27,
-   "lluvia": 0.1
+   "viento": 12,
+   "rafaga": 26,
+   "rafaga_grua": 31,
+   "dir": 33.0,
+   "temp": 24,
+   "lluvia": 0.0
   },
   {
    "bloque": "15–17",
-   "viento": 31,
-   "rafaga": 57,
-   "rafaga_grua": 71,
-   "dir": 92.50000000000001,
-   "temp": 25,
-   "lluvia": 0.1
+   "viento": 12,
+   "rafaga": 28,
+   "rafaga_grua": 33,
+   "dir": 39.0,
+   "temp": 26,
+   "lluvia": 0.0
   },
   {
    "bloque": "17–19",
-   "viento": 31,
-   "rafaga": 57,
-   "rafaga_grua": 72,
-   "dir": 88.49999999999999,
-   "temp": 24,
-   "lluvia": 1.1
+   "viento": 14,
+   "rafaga": 27,
+   "rafaga_grua": 33,
+   "dir": 35.00000000000001,
+   "temp": 25,
+   "lluvia": 0.0
   }
  ],
- "resumen": "OK 7 a 11 h · Cuidado 11 a 19 h"
+ "resumen": "GRÚA OK TODO EL DÍA"
 }
